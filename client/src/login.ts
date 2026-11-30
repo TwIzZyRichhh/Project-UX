@@ -20,6 +20,7 @@ const haeOmaTieto = async (): Promise<Omit<Kayttaja, 'token'> | null> => {
   if (!response.ok) {
     localStorage.removeItem('token');
     localStorage.removeItem('user_name');
+    localStorage.removeItem('user_role');
     return null;
   }
 
@@ -56,6 +57,8 @@ export const paivitaLoginNappi = () => {
   }
   // piilotetaan Rekisteröidy-nappi kun ollaan kirjautuneena
   registerBtn?.classList.toggle('hidden', !!localStorage.getItem('token'));
+  const onAdmin = localStorage.getItem('user_role') === 'admin';
+  document.querySelector('#admin-btn')?.classList.toggle('hidden', !onAdmin);
 };
 
 export const alustaLogin = () => {
@@ -70,6 +73,7 @@ export const alustaLogin = () => {
       // kirjaudutaan ulos
       localStorage.removeItem('token');
       localStorage.removeItem('user_name');
+      localStorage.removeItem('user_role')
       paivitaLoginNappi();
     } else {
       if (loginVirhe) loginVirhe.textContent = '';
@@ -83,6 +87,7 @@ export const alustaLogin = () => {
 
   loginForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    console.log("login submit")
     const username =
       document.querySelector<HTMLInputElement>('#login-username')?.value ?? '';
     const password =
@@ -92,6 +97,7 @@ export const alustaLogin = () => {
       const kayttaja = await kirjaudu(username, password);
       localStorage.setItem('token', kayttaja.token);
       localStorage.setItem('user_name', kayttaja.user_name);
+      localStorage.setItem('user_role', kayttaja.user_role);
       loginForm.reset();
       loginModal?.close();
       paivitaLoginNappi();
@@ -105,7 +111,10 @@ export const alustaLogin = () => {
 
   haeOmaTieto()
     .then((kayttaja) => {
-      if (kayttaja) localStorage.setItem('user_name', kayttaja.user_name);
+      if (kayttaja) {
+        localStorage.setItem('user_name', kayttaja.user_name);
+        localStorage.setItem('user_role', kayttaja.user_role);
+      }
       paivitaLoginNappi();
     })
     .catch((error) => console.error('Tokenin tarkistus epäonnistui:', error));

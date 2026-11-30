@@ -9,8 +9,14 @@
 
   <body>
     <nav
-      class="flex justify-center gap-50 m-5 border-gray-400 border-2 p-3 rounded-2xl"
+      class="flex justify-center gap-20 m-5 border-gray-400 border-2 p-3 rounded-2xl"
     >
+      <button
+        id="admin-btn"
+        class="hidden bg-gray-400 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md"
+      >
+      Käyttäjät (Admin näkymä)
+      </button>
       <button
         data-page="koti"
         class="bg-gray-400 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md"
@@ -165,6 +171,50 @@
         <div id="modal-sisalto"></div>
       </dialog>
 
+      <dialog
+        id="admin-modal"
+        class="m-auto rounded-lg p-6 w-full max-w-2xl backdrop:bg-black/50"
+      >
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="font-bold text-xl">Käyttäjät</h2>
+          <button
+            id="admin-sulje"
+            class="font-bold py-1 px-3 rounded-md border-2 border-black hover:bg-gray-200"
+          >
+            Sulje
+          </button>
+        </div>
+        <p id="admin-virhe" class="text-red-600 text-sm"></p>
+        <div id="admin-lista"></div>
+      </dialog>
+
+      <dialog
+        id="edit-modal"
+        class="m-auto rounded p-6 shadow-2xl backdrop:bg-black/50"
+      >
+        <h2 class="font-bold text-xl mb-4">Muokkaa käyttäjää</h2>
+        <form id="edit-form" class="flex flex-col gap-3">
+          <input id="edit-username" type="text" required class="border rounded p-2" />
+          <input id="edit-email" type="email" required class="border rounded p-2" />
+          <select id="edit-role" class="border rounded p-2">
+            <option value="customer">customer</option>
+            <option value="admin">admin</option>
+          </select>
+          <div class="flex gap-2 justify-end">
+            <button type="button" id="edit-sulje" class="border rounded px-4 py-2">
+              Peruuta
+            </button>
+            <p id="edit-virhe" class="text-red-600 text-sm"></p>
+            <button
+              type="submit"
+              class="border-2 border-black bg-white rounded px-4 py-2 font-bold"
+            >
+              Tallenna
+            </button>
+          </div>
+        </form>
+      </dialog>
+
       <!-- Meistä -->
       <section
         id="page-meista"
@@ -191,11 +241,11 @@
             <p class="text-gray-600 text-sm">Kehittäjä</p>
           </div>
           <div class="border-2 border-gray-300 rounded-2xl p-4 text-center">
-            <h3 class="font-bold">Nimi 2</h3>
+            <h3 class="font-bold">Eemil</h3>
             <p class="text-gray-600 text-sm">Rooli</p>
           </div>
           <div class="border-2 border-gray-300 rounded-2xl p-4 text-center">
-            <h3 class="font-bold">Nimi 3</h3>
+            <h3 class="font-bold">Onni</h3>
             <p class="text-gray-600 text-sm">Rooli</p>
           </div>
         </div>
