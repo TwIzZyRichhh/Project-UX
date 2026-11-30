@@ -4,6 +4,8 @@ import db from '../utils/database.ts';
 
 type Credentials = {username?: string; password?: string};
 type NewUser = {username: string; email: string; password: string};
+type UpdateUser = {user_name?: string; user_email?: string; user_role?: string};
+
 
 const SALT_ROUNDS = 10;
 
@@ -85,4 +87,46 @@ export const findUserByUsernameAndPassword = async (
 const verifyPassword = async (password: string, stored: string | null) => {
   if (!stored) return false;
   return bcrypt.compare(password, stored);
+};
+
+export const updateUser = async (id: number, data: UpdateUser) => {
+  try {
+    const [result] = await db.query<ResultSetHeader>(
+      `UPDATE \`user\`
+       SET user_name = COALESCE(?, user_name),
+           user_email = COALESCE(?, user_email),
+           user_role = COALESCE(?, user_role)
+       WHERE user_id = ?`,
+      [data.user_name ?? null, data.user_email ?? null, data.user_role ?? null, id],
+    );
+    if (result.affectedRows === 0) {
+      return {ok: false, error: 'not_found'};
+    }
+    return {ok: true};
+  } catch (error: any) {
+    if (error.code === 'ER_DUP_ENTRY') {
+      return {ok: false, error: 'duplicate'};
+    }
+    console.error('error', error);
+    return {ok: false, error: 'Database error'};
+  }
+};
+
+export const deleteUser = async (id: number) => {
+  try {
+    const [result] = await db.query<ResultSetHeader>(
+      `DELETE FROM \`user\` WHERE user_id = ?`,
+      [id],
+    );
+    if (result.affectedRows === 0) {
+      return {ok: false, error: 'not_found'};
+    }
+    return {ok: true};
+  } catch (error: any) {
+    if (error.code === 'ER_ROW_IS_REFERENCED_2') {
+      return {ok: false, error: 'referenced'};
+    }
+    console.error('error', error);
+    return {ok: false, error: 'Database error'};
+  }
 };

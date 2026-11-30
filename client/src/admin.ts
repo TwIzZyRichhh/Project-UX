@@ -1,0 +1,185 @@
+import {apiUrl} from './variables.ts';
+
+type Kayttaja = {
+  user_id: number;
+  user_name: string;
+  user_email: string;
+  user_role: string;
+};
+
+const otsikot = () => ({
+  'Content-Type': 'application/json',
+  Authorization: `Bearer ${localStorage.getItem('token')}`,
+});
+
+// Lukee backendin virheviestin ja heittää siitä Errorin
+const tarkistaVastaus = async (response: Response) => {
+  if (response.ok) return;
+  let viesti = '';
+  try {
+    viesti = await response.text();
+  } catch {
+    // ei vastausta
+  }
+  throw new Error(`Virhe ${response.status}${viesti ? `: ${viesti}` : ''}`);
+};
+
+const haeKayttajat = async (): Promise<Kayttaja[]> => {
+  const response = await fetch(`${apiUrl}/users`, {headers: otsikot()});
+  await tarkistaVastaus(response);
+  return response.json();
+};
+
+const poistaKayttaja = async (id: number) => {
+  const response = await fetch(`${apiUrl}/users/${id}`, {
+    method: 'DELETE',
+    headers: otsikot(),
+  });
+  await tarkistaVastaus(response);
+};
+
+const paivitaKayttaja = async (id: number, data: Partial<Kayttaja>) => {
+  const response = await fetch(`${apiUrl}/users/${id}`, {
+    method: 'PUT',
+    headers: otsikot(),
+    body: JSON.stringify(data),
+  });
+  await tarkistaVastaus(response);
+};
+
+export const alustaAdmin = () => {
+  const adminBtn = document.querySelector<HTMLButtonElement>('#admin-btn');
+  const modal = document.querySelector<HTMLDialogElement>('#admin-modal');
+  const lista = document.querySelector<HTMLDivElement>('#admin-lista');
+  const virhe = document.querySelector<HTMLParagraphElement>('#admin-virhe');
+
+  const editVirhe = document.querySelector<HTMLParagraphElement>('#edit-virhe');
+  const editModal = document.querySelector<HTMLDialogElement>('#edit-modal');
+  const editForm = document.querySelector<HTMLFormElement>('#edit-form');
+  const editUsername =
+    document.querySelector<HTMLInputElement>('#edit-username');
+  const editEmail = document.querySelector<HTMLInputElement>('#edit-email');
+  const editRole = document.querySelector<HTMLSelectElement>('#edit-role');
+
+  if (!adminBtn || !modal || !lista || !virhe) return;
+
+  let muokattavaId: number | null = null;
+
+  const naytaKayttajat = async () => {
+    virhe.textContent = '';
+    lista.textContent = 'Ladataan...';
+
+    try {
+      const kayttajat = await haeKayttajat();
+      lista.innerHTML = '';
+
+      if (kayttajat.length === 0) {
+        lista.textContent = 'Ei käyttäjiä.';
+        return;
+      }
+
+      const omaNimi = localStorage.getItem('user_name');
+      const ul = document.createElement('ul');
+      ul.className = 'divide-y';
+
+      kayttajat.forEach((kayttaja) => {
+        const li = document.createElement('li');
+        li.className = 'py-2 flex justify-between items-center gap-4';
+
+        const tiedot = document.createElement('div');
+        const nimi = document.createElement('div');
+        nimi.className = 'font-bold';
+        nimi.textContent = kayttaja.user_name;
+        const lisa = document.createElement('div');
+        lisa.className = 'text-sm text-gray-600';
+        lisa.textContent = `${kayttaja.user_email} · ${kayttaja.user_role}`;
+        tiedot.append(nimi, lisa);
+
+        const napit = document.createElement('div');
+        napit.className = 'flex gap-2';
+
+        const muokkaa = document.createElement('button');
+        muokkaa.textContent = 'Muokkaa';
+        muokkaa.className =
+          'border-2 border-black bg-white rounded px-3 py-1 hover:bg-gray-200';
+        muokkaa.addEventListener('click', () => {
+          muokattavaId = kayttaja.user_id;
+          if (editUsername) editUsername.value = kayttaja.user_name;
+          if (editEmail) editEmail.value = kayttaja.user_email;
+          if (editRole) editRole.value = kayttaja.user_role;
+          if (editVirhe) editVirhe.textContent = '';
+          editModal?.showModal();
+        });
+
+        napit.append(muokkaa);
+
+        // Omaa tiliä ei voi poistaa tästä näkymästä
+        if (kayttaja.user_name !== omaNimi) {
+          const poista = document.createElement('button');
+          poista.textContent = 'Poista';
+          poista.className =
+            'border-2 border-red-700 text-red-700 rounded px-3 py-1 hover:bg-red-100';
+          poista.addEventListener('click', async () => {
+            if (!confirm(`Poistetaanko käyttäjä ${kayttaja.user_name}?`)) {
+              return;
+            }
+            try {
+              await poistaKayttaja(kayttaja.user_id);
+              await naytaKayttajat();
+            } catch (error) {
+              console.error(error);
+              virhe.textContent =
+                error instanceof Error ? error.message : 'Poisto epäonnistui.';
+            }
+          });
+          napit.append(poista);
+        }
+
+        li.append(tiedot, napit);
+        ul.appendChild(li);
+      });
+
+      lista.appendChild(ul);
+    } catch (error) {
+      console.error('Käyttäjien haku epäonnistui:', error);
+      lista.textContent = '';
+      virhe.textContent =
+        error instanceof Error
+          ? error.message
+          : 'Käyttäjien haku epäonnistui.';
+    }
+  };
+
+  adminBtn.addEventListener('click', () => {
+    modal.showModal();
+    naytaKayttajat();
+  });
+
+  document
+    .querySelector('#admin-sulje')
+    ?.addEventListener('click', () => modal.close());
+  document
+    .querySelector('#edit-sulje')
+    ?.addEventListener('click', () => editModal?.close());
+
+  editForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (muokattavaId === null) return;
+    if (editVirhe) editVirhe.textContent = '';
+    try {
+      await paivitaKayttaja(muokattavaId, {
+        user_name: editUsername?.value,
+        user_email: editEmail?.value,
+        user_role: editRole?.value,
+      });
+      editModal?.close();
+      await naytaKayttajat();
+    } catch (error) {
+      console.error(error);
+      if (editVirhe) {
+        editVirhe.textContent =
+          error instanceof Error ? error.message : 'Tallennus epäonnistui.';
+      }
+    }
+  });
+};

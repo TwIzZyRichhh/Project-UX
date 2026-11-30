@@ -2,6 +2,7 @@ import './style.css';
 import {apiUrl} from './variables.ts';
 import {alustaLogin} from './login.ts';
 import {alustaRegister} from './register.ts';
+import { alustaAdmin } from './admin.ts';
 
 type Ravintola = {
   restaurant_id: number;
@@ -135,6 +136,7 @@ const naytaRavintolat = async () => {
 
 alustaLogin();
 alustaRegister();
+alustaAdmin();
 naytaRavintolat();
 // ---------- Sivujen vaihto (Koti / Ravintolat / Meistä) ----------
 
@@ -157,11 +159,13 @@ const naytaSivu = () => {
     });
 };
 
-document.querySelectorAll<HTMLButtonElement>('nav button').forEach((nappi) => {
-  nappi.addEventListener('click', () => {
-    location.hash = nappi.dataset.page!;
+document
+  .querySelectorAll<HTMLButtonElement>('nav button[data-page]')
+  .forEach((nappi) => {
+    nappi.addEventListener('click', () => {
+      location.hash = nappi.dataset.page!;
+    });
   });
-});
 
 window.addEventListener('hashchange', naytaSivu);
 naytaSivu();
