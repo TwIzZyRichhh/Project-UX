@@ -2,26 +2,35 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>client</title>
   </head>
 
   <body>
     <nav
-      class="flex justify-center gap-50 m-5 border-gray-400 border-2 p-3 rounded-2xl"
+      class="flex justify-center gap-20 m-5 border-gray-400 border-2 p-3 rounded-2xl"
     >
+      <button
+        id="admin-btn"
+        class="hidden bg-gray-400 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md"
+      >
+      Käyttäjät (Admin näkymä)
+      </button>
       <button
         data-page="koti"
         class="bg-gray-400 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md"
       >
         Koti
       </button>
+
       <button
         data-page="ravintolat"
         class="bg-gray-400 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md"
       >
         Ravintolat
       </button>
+
       <button
         data-page="meista"
         class="bg-gray-400 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md"
@@ -162,43 +171,202 @@
         <div id="modal-sisalto"></div>
       </dialog>
 
-      <!-- Meistä -->
-      <section
-        id="page-meista"
-        data-view
-        class="hidden max-w-3xl mx-auto m-10 px-5"
+      <dialog
+        id="admin-modal"
+        class="m-auto rounded-lg p-6 w-full max-w-2xl backdrop:bg-black/50"
       >
-        <h1 class="text-4xl font-bold mb-6">Meistä</h1>
-
-        <p class="text-gray-700 mb-4">
-          Olemme tiimi, joka haluaa helpottaa ruokapaikan valintaa. Tällä
-          sivustolla voit selata ravintoloita ja löytää sopivan paikan nopeasti.
-        </p>
-
-        <h2 class="text-2xl font-semibold mt-8 mb-3">Mikä tämä sivusto on?</h2>
-        <p class="text-gray-700 mb-4">
-          Sivusto kokoaa ravintolat yhteen paikkaan. Voit katsoa ravintoloiden
-          tiedot ja päättää, minne menet syömään.
-        </p>
-
-        <h2 class="text-2xl font-semibold mt-8 mb-3">Tiimimme</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          <div class="border-2 border-gray-300 rounded-2xl p-4 text-center">
-            <h3 class="font-bold">David</h3>
-            <p class="text-gray-600 text-sm">Kehittäjä</p>
-          </div>
-          <div class="border-2 border-gray-300 rounded-2xl p-4 text-center">
-            <h3 class="font-bold">Nimi 2</h3>
-            <p class="text-gray-600 text-sm">Rooli</p>
-          </div>
-          <div class="border-2 border-gray-300 rounded-2xl p-4 text-center">
-            <h3 class="font-bold">Nimi 3</h3>
-            <p class="text-gray-600 text-sm">Rooli</p>
-          </div>
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="font-bold text-xl">Käyttäjät</h2>
+          <button
+            id="admin-sulje"
+            class="font-bold py-1 px-3 rounded-md border-2 border-black hover:bg-gray-200"
+          >
+            Sulje
+          </button>
         </div>
+        <p id="admin-virhe" class="text-red-600 text-sm"></p>
+        <div id="admin-lista"></div>
+      </dialog>
 
-        <h2 class="text-2xl font-semibold mt-8 mb-3">Yhteystiedot</h2>
-        <p class="text-gray-700">sähköposti@example.com</p>
+      <dialog
+        id="edit-modal"
+        class="m-auto rounded p-6 shadow-2xl backdrop:bg-black/50"
+      >
+        <h2 class="font-bold text-xl mb-4">Muokkaa käyttäjää</h2>
+        <form id="edit-form" class="flex flex-col gap-3">
+          <input id="edit-username" type="text" required class="border rounded p-2" />
+          <input id="edit-email" type="email" required class="border rounded p-2" />
+          <select id="edit-role" class="border rounded p-2">
+            <option value="customer">customer</option>
+            <option value="admin">admin</option>
+          </select>
+          <div class="flex gap-2 justify-end">
+            <button type="button" id="edit-sulje" class="border rounded px-4 py-2">
+              Peruuta
+            </button>
+            <p id="edit-virhe" class="text-red-600 text-sm"></p>
+            <button
+              type="submit"
+              class="border-2 border-black bg-white rounded px-4 py-2 font-bold"
+            >
+              Tallenna
+            </button>
+          </div>
+        </form>
+      </dialog>
+
+      <!-- Meistä -->
+      <section id="page-meista" data-view class="hidden">
+        <div class="max-w-5xl mx-auto px-5 py-10 space-y-16">
+          <!-- Hero -->
+          <header
+            class="rounded-[2rem] bg-[#009DE0] px-8 py-14 sm:px-14 sm:py-20 text-white"
+          >
+            <h1
+              class="max-w-2xl text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.05]"
+            >
+              Löydä oma lempiravintolasi helposti
+            </h1>
+            <p class="mt-6 max-w-xl text-lg sm:text-xl text-white/90">
+              Kokoamme ravintolat yhteen paikkaan, jotta ruokapaikan valinta on
+              nopeaa ja vaivatonta.
+            </p>
+            <button
+              type="button"
+              data-page="ravintolat"
+              class="mt-9 rounded-full bg-white px-8 py-4 text-base font-bold text-[#009DE0] transition hover:bg-[#E6F5FC] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              Selaa ravintoloita
+            </button>
+          </header>
+
+          <!-- Tarina -->
+          <section class="grid gap-6 md:grid-cols-3 md:gap-10">
+            <h2 class="text-3xl font-extrabold tracking-tight text-[#0B3550]">
+              Tarinamme
+            </h2>
+            <div
+              class="md:col-span-2 space-y-4 text-lg leading-relaxed text-gray-600"
+            >
+              <p>
+                Idea syntyi yksinkertaisesta ongelmasta: ruokapaikan valinta vie
+                liian kauan. Halusimme sivuston, jossa kaikki tarvittava on
+                yhdessä paikassa.
+              </p>
+              <p>
+                Täältä näet ravintoloiden sijainnin, tyypin ja kuvauksen sekä
+                ruokalistan.
+              </p>
+            </div>
+          </section>
+
+          <!-- Näin se toimii -->
+          <section>
+            <h2 class="text-3xl font-extrabold tracking-tight text-[#0B3550]">
+              Näin se toimii
+            </h2>
+            <div class="mt-8 grid gap-5 md:grid-cols-3">
+              <div class="rounded-3xl bg-[#E6F5FC] p-7">
+                <span
+                  class="flex h-11 w-11 items-center justify-center rounded-full bg-[#009DE0] text-lg font-bold text-white"
+                  >1</span
+                >
+                <h3 class="mt-5 text-xl font-bold text-[#0B3550]">Selaa</h3>
+                <p class="mt-2 leading-relaxed text-gray-600">
+                  Katso kaikki ravintolat yhdestä näkymästä.
+                </p>
+              </div>
+              <div class="rounded-3xl bg-[#E6F5FC] p-7">
+                <span
+                  class="flex h-11 w-11 items-center justify-center rounded-full bg-[#009DE0] text-lg font-bold text-white"
+                  >2</span
+                >
+                <h3 class="mt-5 text-xl font-bold text-[#0B3550]">Tutustu</h3>
+                <p class="mt-2 leading-relaxed text-gray-600">
+                  Lue kuvaukset ja avaa ruokalista.
+                </p>
+              </div>
+              <div class="rounded-3xl bg-[#E6F5FC] p-7">
+                <span
+                  class="flex h-11 w-11 items-center justify-center rounded-full bg-[#009DE0] text-lg font-bold text-white"
+                  >3</span
+                >
+                <h3 class="mt-5 text-xl font-bold text-[#0B3550]">Valitse</h3>
+                <p class="mt-2 leading-relaxed text-gray-600">
+                  Päätä minne menet ja nauti ateriasta.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Tiimi -->
+          <section>
+            <h2 class="text-3xl font-extrabold tracking-tight text-[#0B3550]">
+              Tiimimme
+            </h2>
+            <div class="mt-8 grid gap-5 sm:grid-cols-3">
+              <div
+                class="flex items-center gap-4 rounded-3xl border-2 border-[#E6F5FC] p-5 transition hover:border-[#009DE0]"
+              >
+                <div
+                  class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#009DE0] text-2xl font-extrabold text-white"
+                >
+                  D
+                </div>
+                <div>
+                  <h3 class="text-lg font-bold text-[#0B3550]">David</h3>
+                  <p class="text-gray-500">Kehittäjä</p>
+                </div>
+              </div>
+              <div
+                class="flex items-center gap-4 rounded-3xl border-2 border-[#E6F5FC] p-5 transition hover:border-[#009DE0]"
+              >
+                <div
+                  class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#009DE0] text-2xl font-extrabold text-white"
+                >
+                  E
+                </div>
+                <div>
+                  <h3 class="text-lg font-bold text-[#0B3550]">Eemil</h3>
+                  <p class="text-gray-500">Kehittäjä</p>
+                </div>
+              </div>
+              <div
+                class="flex items-center gap-4 rounded-3xl border-2 border-[#E6F5FC] p-5 transition hover:border-[#009DE0]"
+              >
+                <div
+                  class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#009DE0] text-2xl font-extrabold text-white"
+                >
+                  O
+                </div>
+                <div>
+                  <h3 class="text-lg font-bold text-[#0B3550]">Onni</h3>
+                  <p class="text-gray-500">Kehittäjä</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Yhteystiedot -->
+          <section
+            class="flex flex-col gap-6 rounded-[2rem] bg-[#E6F5FC] p-8 sm:flex-row sm:items-center sm:justify-between sm:p-12"
+          >
+            <div>
+              <h2 class="text-3xl font-extrabold tracking-tight text-[#0B3550]">
+                Ota yhteyttä
+              </h2>
+              <p class="mt-2 text-lg text-gray-600">
+                Kysyttävää tai palautetta? Kuulemme mielellämme.
+              </p>
+            </div>
+            <a
+              href="mailto:sahkoposti@example.com"
+              class="shrink-0 rounded-full bg-[#009DE0] px-8 py-4 text-center font-bold text-white transition hover:bg-[#0087C2] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-[#009DE0]"
+            >
+              sahkoposti@example.com
+            </a>
+          </section>
+        </div>
       </section>
     </main>
 
