@@ -27,6 +27,7 @@
   "dependencies": {
     "dotenv": "^18.0.10",
     "jsonwebtoken": "^9.0.3",
+    "leaflet": "^1.9.4",
     "nodemon": "^3.1.14"
   }
 }
