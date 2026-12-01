@@ -76,9 +76,9 @@ function popupContent(r: MapRestaurant): HTMLElement {
 }
 
 /**
- * Call this every time the Ravintolat page becomes visible.
- * The map can't measure itself while its section is hidden, so it creates
- * itself on first call and recalculates its size on every call.
+ * Call this when the app loads and when the Koti page becomes visible
+ * (that is where #map lives). The map is created on the first call;
+ * a ResizeObserver keeps its size correct when the container is shown or resized.
  */
 export async function showRestaurantMap(restaurants: MapRestaurant[]) {
   const el = document.getElementById("map");
@@ -91,21 +91,27 @@ export async function showRestaurantMap(restaurants: MapRestaurant[]) {
       attribution:
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map);
+
+    // updates the map whenever its container's size changes
+    new ResizeObserver(() => map?.invalidateSize()).observe(el);
   }
-  map.invalidateSize();
 
   if (markersAdded) return;
   markersAdded = true;
 
+  const currentMap = map;
   const bounds = L.latLngBounds([]);
+
   for (const r of restaurants) {
     const pos: L.LatLngTuple | null =
       r.lat != null && r.lng != null ? [r.lat, r.lng] : await geocode(r.location);
     if (!pos) continue;
+
     L.marker(pos, { icon: forkKnifeIcon, title: r.name })
-      .addTo(map)
+      .addTo(currentMap)
       .bindPopup(popupContent(r));
     bounds.extend(pos);
   }
-  if (bounds.isValid()) map.fitBounds(bounds, { padding: [40, 40] });
+
+  if (bounds.isValid()) currentMap.fitBounds(bounds, { padding: [40, 40] });
 }
