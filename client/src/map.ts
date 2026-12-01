@@ -1,14 +1,19 @@
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
-import markerIcon from "leaflet/dist/images/marker-icon.png";
-import markerShadow from "leaflet/dist/images/marker-shadow.png";
 
-// Vite changes asset paths, so Leaflet's default marker icons must be set manually.
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: markerIcon2x,
-  iconUrl: markerIcon,
-  shadowUrl: markerShadow,
+const forkKnifeIcon = L.divIcon({
+  className: "", // removes Leaflet's default white box
+  html: `
+    <div style="width:36px;height:36px;border-radius:50%;background:#0b6e7f;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/>
+        <path d="M7 2v20"/>
+        <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+      </svg>
+    </div>`,
+  iconSize: [36, 36],
+  iconAnchor: [18, 18], // centre of the circle sits on the location
+  popupAnchor: [0, -18],
 });
 
 // Adjust the field names to match what your API returns.
@@ -97,7 +102,9 @@ export async function showRestaurantMap(restaurants: MapRestaurant[]) {
     const pos: L.LatLngTuple | null =
       r.lat != null && r.lng != null ? [r.lat, r.lng] : await geocode(r.location);
     if (!pos) continue;
-    L.marker(pos).addTo(map).bindPopup(popupContent(r));
+    L.marker(pos, { icon: forkKnifeIcon, title: r.name })
+      .addTo(map)
+      .bindPopup(popupContent(r));
     bounds.extend(pos);
   }
   if (bounds.isValid()) map.fitBounds(bounds, { padding: [40, 40] });
