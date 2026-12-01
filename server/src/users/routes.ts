@@ -1,5 +1,4 @@
 import express from 'express';
-import type {NextFunction, Request, Response} from 'express';
 import {
   getAllUsers,
   getUser,
@@ -7,14 +6,12 @@ import {
   putUser,
   deleteUserById,
 } from './controller.ts';
-import {authenticateToken} from '../middlewares/authentication.ts'; // muuta polku ja nimi omaasi
+import {
+  authenticateToken,
+  requireAdmin,
+} from '../middlewares/authentication.ts'; // muuta polku ja nimi omaasi
 
 const userRouter = express.Router();
-
-const requireAdmin = (req: Request, res: Response, next: NextFunction) => {
-  if (req.user?.user_role !== 'admin') return res.sendStatus(403);
-  next();
-};
 
 userRouter
   .route('/')

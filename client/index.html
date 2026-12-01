@@ -176,7 +176,7 @@
 
       <dialog
         id="admin-modal"
-        class="m-auto rounded-lg p-6 w-full max-w-2xl backdrop:bg-black/50"
+        class="m-auto rounded-lg p-6 w-full max-w-3xl backdrop:bg-black/50"
       >
         <div class="flex justify-between items-center mb-4">
           <h2 class="font-bold text-xl">Käyttäjät</h2>
@@ -189,6 +189,11 @@
         </div>
         <p id="admin-virhe" class="text-red-600 text-sm"></p>
         <div id="admin-lista"></div>
+        <section class="mt-6 border-t-2 border-gray-200 pt-4">
+          <h3 class="font-bold text-lg mb-2">Tilaukset</h3>
+          <p id="orders-virhe" class="text-red-600 text-sm"></p>
+          <div id="orders-lista"></div>
+        </section>
       </dialog>
 
       <dialog
