@@ -3,6 +3,9 @@ import {apiUrl} from './variables.ts';
 import {alustaLogin} from './login.ts';
 import {alustaRegister} from './register.ts';
 import { alustaAdmin } from './admin.ts';
+import { showRestaurantMap } from "./map";
+
+
 
 type Ravintola = {
   restaurant_id: number;
@@ -119,9 +122,13 @@ const luoKortti = (ravintola: Ravintola): HTMLElement => {
   return kortti;
 };
 
+// Muistetaan haetut ravintolat, jotta kartta voidaan piirtää kun sivu avataan
+let ladatutRavintolat: Ravintola[] = [];
+
 const naytaRavintolat = async () => {
   try {
     const ravintolat = await haeRavintolat();
+    ladatutRavintolat = ravintolat;
     const sailio = document.querySelector<HTMLDivElement>('#ravintolat');
     if (!sailio) return;
 
@@ -129,6 +136,9 @@ const naytaRavintolat = async () => {
     ravintolat.forEach((ravintola) => {
       sailio.appendChild(luoKortti(ravintola));
     });
+
+    // Jos Ravintolat-sivu on jo auki, piirretään kartta heti
+    if (location.hash === '#ravintolat') showRestaurantMap(ladatutRavintolat);
   } catch (error) {
     console.error('Haku epäonnistui:', error);
   }
@@ -138,6 +148,7 @@ alustaLogin();
 alustaRegister();
 alustaAdmin();
 naytaRavintolat();
+
 // ---------- Sivujen vaihto (Koti / Ravintolat / Meistä) ----------
 
 const sivut = ['koti', 'ravintolat', 'meista'];
@@ -157,6 +168,11 @@ const naytaSivu = () => {
       nappi.classList.toggle('bg-blue-700', aktiivinen);
       nappi.classList.toggle('bg-gray-400', !aktiivinen);
     });
+
+  // Piirretään kartta kun Ravintolat-sivu on näkyvissä
+  if (sivu === 'ravintolat' && ladatutRavintolat.length > 0) {
+    showRestaurantMap(ladatutRavintolat);
+  }
 };
 
 document
