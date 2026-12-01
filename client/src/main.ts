@@ -101,18 +101,19 @@ const avaaMenu = async (ravintola: Ravintola) => {
 
 const luoKortti = (ravintola: Ravintola): HTMLElement => {
   const kortti = document.createElement('div');
-  kortti.className = 'max-w-sm rounded overflow-hidden shadow-lg bg-gray-400';
+  kortti.className = 'max-w-sm rounded overflow-hidden shadow-lg bg-gray-400 flex flex-col h-full';
 
   kortti.innerHTML = `
-    <div class="px-6 py-4">
+    <div class="px-6 py-4 flex-1">
       <div class="font-bold text-xl mb-2">${ravintola.name}</div>
       <p class="text-gray-700 text-sm mb-2">${ravintola.location} · ${ravintola.restaurant_type}</p>
       <p class="text-gray-700 text-base">${ravintola.restaurant_description}</p>
     </div>
-    <div class="px-6 pt-4 pb-2">
+    <div class="px-6 pt-4 pb-4">
       <button class="ruokalista-nappi hover:bg-blue-700 text-black-500 font-bold py-2 px-4 rounded-md border-2 border-black bg-white">
         Ruokalista
       </button>
+      <p class="text-sm mt-2">Arkena lounastarjous klo 10-13.</p>
     </div>
   `;
 
