@@ -8,7 +8,11 @@ if (!jwtSecret) {
   throw new Error('JWT_SECRET puuttuu .env-tiedostosta');
 }
 
-const authorizeMediaOwner = async (req: Request, res: Response, next: NextFunction) => {
+const authorizeMediaOwner = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
   try {
     const result = await findRestaurantByID(Number(req.params.id));
 
@@ -18,7 +22,9 @@ const authorizeMediaOwner = async (req: Request, res: Response, next: NextFuncti
     }
 
     if (result.data?.user_id !== req.user?.user_id) {
-      return res.status(403).json({message: 'You are not the owner of this restaurant'});
+      return res
+        .status(403)
+        .json({message: 'You are not the owner of this restaurant'});
     }
     next();
   } catch (error) {
@@ -48,4 +54,9 @@ const authenticateToken = (req: Request, res: Response, next: NextFunction) => {
   }
 };
 
-export {authenticateToken, authorizeMediaOwner, authorizeSelf};
+const requireAdmin = (req: Request, res: Response, next: NextFunction) => {
+  if (req.user?.user_role !== 'admin') return res.sendStatus(403);
+  next();
+};
+
+export {authenticateToken, authorizeMediaOwner, authorizeSelf, requireAdmin};
