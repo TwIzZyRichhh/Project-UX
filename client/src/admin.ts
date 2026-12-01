@@ -7,6 +7,13 @@ type Kayttaja = {
   user_role: string;
 };
 
+type Orders = {
+  user_name: string;
+  food_name: string;
+  restaurant_name: string;
+  price: string;
+};
+
 const otsikot = () => ({
   'Content-Type': 'application/json',
   Authorization: `Bearer ${localStorage.getItem('token')}`,
@@ -47,12 +54,24 @@ const paivitaKayttaja = async (id: number, data: Partial<Kayttaja>) => {
   await tarkistaVastaus(response);
 };
 
+const getOrders = async (): Promise<Orders[]> => {
+  const res = await fetch(`${apiUrl}/orders`, {
+    method: 'GET',
+    headers: otsikot(),
+  });
+  await tarkistaVastaus(res);
+  return res.json();
+};
+
 export const alustaAdmin = () => {
   const adminBtn = document.querySelector<HTMLButtonElement>('#admin-btn');
   const modal = document.querySelector<HTMLDialogElement>('#admin-modal');
   const lista = document.querySelector<HTMLDivElement>('#admin-lista');
   const virhe = document.querySelector<HTMLParagraphElement>('#admin-virhe');
-
+  const tilausLista =
+    document.querySelector<HTMLDivElement>('#orders-lista');
+  const tilausVirhe =
+    document.querySelector<HTMLParagraphElement>('#orders-virhe');
   const editVirhe = document.querySelector<HTMLParagraphElement>('#edit-virhe');
   const editModal = document.querySelector<HTMLDialogElement>('#edit-modal');
   const editForm = document.querySelector<HTMLFormElement>('#edit-form');
@@ -144,15 +163,67 @@ export const alustaAdmin = () => {
       console.error('Käyttäjien haku epäonnistui:', error);
       lista.textContent = '';
       virhe.textContent =
-        error instanceof Error
-          ? error.message
-          : 'Käyttäjien haku epäonnistui.';
+        error instanceof Error ? error.message : 'Käyttäjien haku epäonnistui.';
+    }
+  };
+
+  const naytaTilaukset = async () => {
+    if (!tilausLista || !tilausVirhe) return;
+    tilausVirhe.textContent = '';
+    tilausLista.textContent = 'Ladataan...';
+
+    try {
+      const tilaukset = await getOrders();
+      tilausLista.innerHTML = '';
+
+      if (tilaukset.length === 0) {
+        tilausLista.textContent = 'Ei tilauksia.';
+        return;
+      }
+
+      const ul = document.createElement('ul');
+      ul.className = 'divide-y';
+
+      tilaukset.forEach((tilaus) => {
+        const li = document.createElement('li');
+        li.className =
+          'py-3 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2';
+
+        const tiedot = document.createElement('div');
+        const ruoka = document.createElement('div');
+        ruoka.className = 'font-bold';
+        ruoka.textContent = tilaus.food_name;
+        const lisa = document.createElement('div');
+        lisa.className = 'text-sm text-gray-600';
+        lisa.textContent =
+          `${tilaus.restaurant_name} · ${tilaus.user_name}`;
+        tiedot.append(ruoka, lisa);
+
+        const hinta = document.createElement('div');
+        hinta.className = 'font-bold whitespace-nowrap';
+        const numericPrice = Number(tilaus.price);
+        hinta.textContent =
+          Number.isFinite(numericPrice)
+            ? `${numericPrice.toFixed(2)} €`
+            : `${tilaus.price} €`;
+
+        li.append(tiedot, hinta);
+        ul.appendChild(li);
+      });
+
+      tilausLista.appendChild(ul);
+    } catch (error) {
+      console.error('Tilausten haku epäonnistui:', error);
+      tilausLista.textContent = '';
+      tilausVirhe.textContent =
+        error instanceof Error ? error.message : 'Tilausten haku epäonnistui.';
     }
   };
 
   adminBtn.addEventListener('click', () => {
     modal.showModal();
     naytaKayttajat();
+    naytaTilaukset();
   });
 
   document
