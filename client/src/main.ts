@@ -81,7 +81,12 @@ const avaaMenu = async (ravintola: Ravintola) => {
       vasen.append(nimi, ruokavalio);
 
       const hinta = document.createElement('div');
-      hinta.textContent = `${rivi.price} €`;
+      const alennus = lounasTarjous();
+      const lopullinen = laskeHinta(Number(rivi.price));
+      hinta.textContent = `${lopullinen.toFixed(2)} €`;
+      if (alennus) {
+        hinta.classList.add('text-green-700', 'font-bold');
+      }
 
       li.append(vasen, hinta);
       lista.appendChild(li);
@@ -134,6 +139,17 @@ const naytaRavintolat = async () => {
   }
 };
 
+const lounasTarjous = (): boolean => {
+  const nyt = new Date();
+  const paiva = nyt.getDay();
+  const tunti = nyt.getHours();
+  const arkipaiva = paiva >= 1 && paiva <= 5;
+  return arkipaiva && tunti >= 10 && tunti < 13;
+}
+const laskeHinta = (hinta: number): number => {
+  if (!lounasTarjous()) return hinta;
+  return Math.max(0, hinta - 2);
+};
 alustaLogin();
 alustaRegister();
 alustaAdmin();
