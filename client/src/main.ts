@@ -131,7 +131,7 @@ const luoKortti = (ravintola: Ravintola): HTMLElement => {
       <p class="text-gray-700 text-base">${ravintola.restaurant_description}</p>
     </div>
     <div class="px-6 pt-4 pb-4">
-      <button class="ruokalista-nappi hover:bg-blue-700 text-black-500 font-bold py-2 px-4 rounded-md border-2 border-black bg-white">
+      <button class="ruokalista-nappi bg-white !text-black font-bold py-2 px-4 rounded-md border-2 border-black hover:bg-blue-700 hover:!text-white">
         Ruokalista
       </button>
       <p class="text-sm mt-2">Arkena lounastarjous klo 10-13.</p>
@@ -238,4 +238,4 @@ document
   });
 
 window.addEventListener('hashchange', naytaSivu);
-naytaSivu();
+naytaSivu()
