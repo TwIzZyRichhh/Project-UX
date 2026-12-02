@@ -5,10 +5,13 @@ type Kayttaja = {
   user_name: string;
   user_email: string;
   user_role: string;
+  user_address: string | null;
 };
 
 type Orders = {
+  order_id: number;
   user_name: string;
+  user_address: string | null;
   food_name: string;
   restaurant_name: string;
   price: string;
@@ -63,13 +66,20 @@ const getOrders = async (): Promise<Orders[]> => {
   return res.json();
 };
 
+const kuittaaTilaus = async (id: number) => {
+  const response = await fetch(`${apiUrl}/orders/${id}`, {
+    method: 'DELETE',
+    headers: otsikot(),
+  });
+  await tarkistaVastaus(response);
+};
+
 export const alustaAdmin = () => {
   const adminBtn = document.querySelector<HTMLButtonElement>('#admin-btn');
   const modal = document.querySelector<HTMLDialogElement>('#admin-modal');
   const lista = document.querySelector<HTMLDivElement>('#admin-lista');
   const virhe = document.querySelector<HTMLParagraphElement>('#admin-virhe');
-  const tilausLista =
-    document.querySelector<HTMLDivElement>('#orders-lista');
+  const tilausLista = document.querySelector<HTMLDivElement>('#orders-lista');
   const tilausVirhe =
     document.querySelector<HTMLParagraphElement>('#orders-virhe');
   const editVirhe = document.querySelector<HTMLParagraphElement>('#edit-virhe');
@@ -195,19 +205,43 @@ export const alustaAdmin = () => {
         ruoka.textContent = tilaus.food_name;
         const lisa = document.createElement('div');
         lisa.className = 'text-sm text-gray-600';
-        lisa.textContent =
-          `${tilaus.restaurant_name} · ${tilaus.user_name}`;
+        lisa.textContent = `${tilaus.restaurant_name} · ${tilaus.user_name} · ${tilaus.user_address ?? 'Ei osoitetta'}`;
         tiedot.append(ruoka, lisa);
 
         const hinta = document.createElement('div');
         hinta.className = 'font-bold whitespace-nowrap';
         const numericPrice = Number(tilaus.price);
-        hinta.textContent =
-          Number.isFinite(numericPrice)
-            ? `${numericPrice.toFixed(2)} €`
-            : `${tilaus.price} €`;
+        hinta.textContent = Number.isFinite(numericPrice)
+          ? `${numericPrice.toFixed(2)} €`
+          : `${tilaus.price} €`;
 
-        li.append(tiedot, hinta);
+        const kuittaa = document.createElement('button');
+        kuittaa.textContent = 'Kuittaa';
+        kuittaa.className =
+          'border-2 border-green-700 text-green-700 rounded px-3 py-1 hover:bg-green-100';
+        kuittaa.addEventListener('click', async () => {
+          if (
+            !confirm(
+              `Haluatko varmasti kuitata tilauksen ${tilaus.food_name} (${tilaus.user_name})?`,
+            )
+          ) {
+            return;
+          }
+          try {
+            await kuittaaTilaus(tilaus.order_id);
+            await naytaTilaukset();
+          } catch (error) {
+            console.error(error);
+            tilausVirhe.textContent =
+              error instanceof Error ? error.message : 'Kuittaus epäonnistui.';
+          }
+        });
+
+        const oikea = document.createElement('div');
+        oikea.className = 'flex items-center gap-3';
+        oikea.append(hinta, kuittaa);
+
+        li.append(tiedot, oikea);
         ul.appendChild(li);
       });
 
