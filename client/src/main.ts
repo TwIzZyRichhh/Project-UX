@@ -4,7 +4,8 @@ import {alustaLogin} from './login.ts';
 import {alustaRegister} from './register.ts';
 import { alustaAdmin } from './admin.ts';
 import { showRestaurantMap } from "./map";
-
+import {lisaaKoriin} from './ostoskori.ts';
+import {alustaKori} from './ostoskori-UI.ts';
 
 
 type Ravintola = {
@@ -16,6 +17,7 @@ type Ravintola = {
 };
 
 type Ruoka = {
+  food_id: number;
   menu_description: string;
   food_name: string;
   price: number;
@@ -91,7 +93,23 @@ const avaaMenu = async (ravintola: Ravintola) => {
         hinta.classList.add('text-green-700', 'font-bold');
       }
 
-      li.append(vasen, hinta);
+      const lisaaNappi = document.createElement('button');
+      lisaaNappi.textContent = 'Lisää koriin';
+      lisaaNappi.className =
+      'border-2 border-black rounded-md px-2 bg-white cursor-pointer ' +
+      'transition hover:bg-blue-600 hover:text-white ' +
+      'active:scale-95 active:bg-blue-800 ' +
+      'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700';
+      lisaaNappi.addEventListener('click', () => {
+        lisaaKoriin({
+          food_id: rivi.food_id,
+          food_name: rivi.food_name,
+          price: laskeHinta(Number(rivi.price)),
+          restaurant_id: ravintola.restaurant_id,
+        });
+      });
+
+      li.append(vasen, hinta, lisaaNappi);
       lista.appendChild(li);
     });
 
@@ -164,6 +182,7 @@ const laskeHinta = (hinta: number): number => {
 alustaLogin();
 alustaRegister();
 alustaAdmin();
+alustaKori();
 naytaRavintolat();
 
 // ---------- Sivujen vaihto (Koti / Ravintolat / Meistä) ----------

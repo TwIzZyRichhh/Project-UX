@@ -1,5 +1,10 @@
 import express from 'express';
-import {getOrders, getOrderById, removeOrder} from './controller.ts';
+import {
+  getOrders,
+  getOrderById,
+  postOrder,
+  removeOrder,
+} from './controller.ts';
 import {
   authenticateToken,
   requireAdmin,
@@ -7,7 +12,11 @@ import {
 
 const orderRouter = express.Router();
 
-orderRouter.route('/').get(authenticateToken, requireAdmin, getOrders);
+orderRouter
+  .route('/')
+  .get(authenticateToken, requireAdmin, getOrders)
+  .post(authenticateToken, postOrder);
+
 orderRouter
   .route('/:id')
   .get(authenticateToken, requireAdmin, getOrderById)

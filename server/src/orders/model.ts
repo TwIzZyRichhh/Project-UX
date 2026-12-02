@@ -1,6 +1,8 @@
 import type {ResultSetHeader, RowDataPacket} from 'mysql2';
 import db from '../utils/database.ts';
 
+type OrderItem = {food_id: number; quantity: number};
+
 export const fetchOrders = async () => {
   try {
     const [rows] = await db.query<RowDataPacket[]>(
@@ -38,6 +40,49 @@ export const fetchOrder = async (id: number) => {
   } catch (e) {
     console.error('error', e);
     return {ok: false, error: 'Database error'};
+  }
+};
+
+
+export const createOrder = async (
+  userId: number,
+  restaurantId: number,
+  items: OrderItem[],
+) => {
+  const conn = await db.getConnection();
+  try {
+    await conn.beginTransaction();
+
+    for (const item of items) {
+      const quantity = Number(item.quantity);
+      if (!Number.isInteger(quantity) || quantity < 1 || quantity > 50) {
+        throw new Error('invalid_quantity');
+      }
+
+      // Varmistetaan, että ruoka on olemassa
+      const [rows] = await conn.query<RowDataPacket[]>(
+        `SELECT food_id FROM food WHERE food_id = ?`,
+        [item.food_id],
+      );
+      if (rows.length === 0) throw new Error('invalid_food');
+
+      // Yksi rivi per kappale
+      for (let i = 0; i < quantity; i++) {
+        await conn.query(
+          `INSERT INTO orders (user_id, restaurant_id, food_id) VALUES (?, ?, ?)`,
+          [userId, restaurantId, item.food_id],
+        );
+      }
+    }
+
+    await conn.commit();
+    return {ok: true};
+  } catch (e) {
+    await conn.rollback();
+    console.error('error', e);
+    return {ok: false, error: 'Database error'};
+  } finally {
+    conn.release();
   }
 };
 

@@ -30,7 +30,7 @@ export const listRestaurantMenu = async (id: number) => {
   try {
     const [rows] = await db.query<RowDataPacket[]>(
       `
-      SELECT m.menu_description, f.food_name, f.price, f.special_diet
+      SELECT f.food_id, m.menu_description, f.food_name, f.price, f.special_diet
       FROM menu m
       JOIN restaurants r ON r.restaurant_id = m.restaurant_id
       JOIN food f ON f.food_id = m.food_id
