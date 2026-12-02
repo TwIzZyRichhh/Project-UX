@@ -211,6 +211,24 @@ const naytaSivu = () => {
   }
 };
 
+const themeBtn = document.getElementById("theme-btn") as HTMLButtonElement;
+
+function applyTheme(dark: boolean) {
+  document.documentElement.classList.toggle("dark", dark);
+  themeBtn.textContent = dark ? "☀️ Vaalea" : "🌙 Tumma";
+  localStorage.setItem("theme", dark ? "dark" : "light");
+}
+
+const saved = localStorage.getItem("theme");
+applyTheme(
+  saved === "dark" ||
+    (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches),
+);
+
+themeBtn.addEventListener("click", () => {
+  applyTheme(!document.documentElement.classList.contains("dark"));
+});
+
 document
   .querySelectorAll<HTMLButtonElement>('nav button[data-page]')
   .forEach((nappi) => {
