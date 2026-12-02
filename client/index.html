@@ -5,17 +5,27 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>client</title>
+    <script>
+      // Asettaa teeman heti, ettei sivu välähdä väärällä värillä
+      const savedTheme = localStorage.getItem("theme");
+      if (
+        savedTheme === "dark" ||
+        (!savedTheme && matchMedia("(prefers-color-scheme: dark)").matches)
+      ) {
+        document.documentElement.classList.add("dark");
+      }
+    </script>
   </head>
 
-  <body>
+  <body class="bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100">
     <nav
-      class="flex justify-center gap-20 m-5 border-gray-400 border-2 p-3 rounded-2xl"
+      class="flex justify-center gap-20 m-5 border-gray-400 border-2 p-3 rounded-2xl dark:border-gray-600"
     >
       <button
         id="admin-btn"
         class="hidden bg-gray-400 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md"
       >
-      Käyttäjät & tilaukset (Admin näkymä)
+      Käyttäjät (Admin näkymä)
       </button>
       <button
         data-page="koti"
@@ -51,10 +61,17 @@
       >
         Rekisteröidy
       </button>
+
+      <button
+        id="theme-btn"
+        class="bg-gray-400 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md"
+      >
+        🌙 Tumma
+      </button>
     </nav>
     <dialog
       id="login-modal"
-      class="m-auto rounded p-6 shadow-2xl backdrop:bg-black/50"
+      class="m-auto rounded p-6 shadow-2xl backdrop:bg-black/50 dark:bg-gray-800 dark:text-gray-100"
     >
       <h2 class="font-bold text-xl mb-4">Kirjaudu sisään</h2>
       <form id="login-form" class="flex flex-col gap-3">
@@ -63,27 +80,27 @@
           type="text"
           placeholder="Käyttäjänimi"
           required
-          class="border rounded p-2"
+          class="border rounded p-2 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400"
         />
         <input
           id="login-password"
           type="password"
           placeholder="Salasana"
           required
-          class="border rounded p-2"
+          class="border rounded p-2 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400"
         />
-        <p id="login-virhe" class="text-red-600 text-sm"></p>
+        <p id="login-virhe" class="text-red-600 text-sm dark:text-red-400"></p>
         <div class="flex gap-2 justify-end">
           <button
             type="button"
             id="login-sulje"
-            class="border rounded px-4 py-2"
+            class="border rounded px-4 py-2 dark:border-gray-500 dark:hover:bg-gray-700"
           >
             Peruuta
           </button>
           <button
             type="submit"
-            class="border-2 border-black bg-white rounded px-4 py-2 font-bold"
+            class="border-2 border-black bg-white rounded px-4 py-2 font-bold dark:bg-gray-700 dark:text-white dark:border-gray-400 dark:hover:bg-gray-600"
           >
             Kirjaudu
           </button>
@@ -93,7 +110,7 @@
 
     <dialog
       id="register-modal"
-      class="m-auto rounded p-6 shadow-2xl backdrop:bg-black/50"
+      class="m-auto rounded p-6 shadow-2xl backdrop:bg-black/50 dark:bg-gray-800 dark:text-gray-100"
     >
       <h2 class="font-bold text-xl mb-4">Rekisteröidy</h2>
       <form id="register-form" class="flex flex-col gap-3">
@@ -102,14 +119,14 @@
           type="text"
           placeholder="Käyttäjänimi"
           required
-          class="border rounded p-2"
+          class="border rounded p-2 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400"
         />
         <input
           id="register-email"
           type="email"
           placeholder="Sähköposti"
           required
-          class="border rounded p-2"
+          class="border rounded p-2 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400"
         />
         <input
           id="register-password"
@@ -117,20 +134,20 @@
           placeholder="Salasana"
           minlength="8"
           required
-          class="border rounded p-2"
+          class="border rounded p-2 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400"
         />
-        <p id="register-virhe" class="text-red-600 text-sm"></p>
+        <p id="register-virhe" class="text-red-600 text-sm dark:text-red-400"></p>
         <div class="flex gap-2 justify-end">
           <button
             type="button"
             id="register-sulje"
-            class="border rounded px-4 py-2"
+            class="border rounded px-4 py-2 dark:border-gray-500 dark:hover:bg-gray-700"
           >
             Peruuta
           </button>
           <button
             type="submit"
-            class="border-2 border-black bg-white rounded px-4 py-2 font-bold"
+            class="border-2 border-black bg-white rounded px-4 py-2 font-bold dark:bg-gray-700 dark:text-white dark:border-gray-400 dark:hover:bg-gray-600"
           >
             Luo tili
           </button>
@@ -144,12 +161,16 @@
         data-view
         class="max-w-3xl mx-auto m-10 px-5 text-center"
       >
-        <h1 class="text-4xl font-bold mb-4">Tervetuloa!</h1>
-        <p class="text-gray-600">Löydä parhaat ravintolat yhdestä paikasta.</p>
+        <h1 class="text-4xl font-bold mb-4 text-blue-700 dark:text-blue-400">
+          Tervetuloa!
+        </h1>
+        <p class="text-blue-600 dark:text-blue-300">
+          Löydä parhaat ravintolat yhdestä paikasta.
+        </p>
          <!-- Kartta (Leaflet) -->
         <div
           id="map"
-          class="h-96 m-10 rounded-2xl border-2 border-gray-300"
+          class="h-96 m-10 rounded-2xl border-2 border-blue-200 dark:border-blue-800"
         ></div>
       </section>
 
@@ -160,13 +181,13 @@
 
       <dialog
         id="menu-modal"
-        class="m-auto rounded-lg p-6 w-full max-w-lg backdrop:bg-black/50"
+        class="m-auto rounded-lg p-6 w-full max-w-lg backdrop:bg-black/50 dark:bg-gray-800 dark:text-gray-100"
       >
         <div class="flex justify-between items-center mb-4">
           <h2 id="modal-otsikko" class="font-bold text-xl"></h2>
           <button
             id="modal-sulje"
-            class="font-bold py-1 px-3 rounded-md border-2 border-black hover:bg-gray-200"
+            class="font-bold py-1 px-3 rounded-md border-2 border-black hover:bg-gray-200 dark:border-gray-400 dark:hover:bg-gray-700"
           >
             Sulje
           </button>
@@ -176,46 +197,46 @@
 
       <dialog
         id="admin-modal"
-        class="m-auto rounded-lg p-6 w-full max-w-3xl backdrop:bg-black/50"
+        class="m-auto rounded-lg p-6 w-full max-w-3xl backdrop:bg-black/50 dark:bg-gray-800 dark:text-gray-100"
       >
         <div class="flex justify-between items-center mb-4">
           <h2 class="font-bold text-xl">Käyttäjät</h2>
           <button
             id="admin-sulje"
-            class="font-bold py-1 px-3 rounded-md border-2 border-black hover:bg-gray-200"
+            class="font-bold py-1 px-3 rounded-md border-2 border-black hover:bg-gray-200 dark:border-gray-400 dark:hover:bg-gray-700"
           >
             Sulje
           </button>
         </div>
-        <p id="admin-virhe" class="text-red-600 text-sm"></p>
+        <p id="admin-virhe" class="text-red-600 text-sm dark:text-red-400"></p>
         <div id="admin-lista"></div>
-        <section class="mt-6 border-t-2 border-gray-200 pt-4">
+        <section class="mt-6 border-t-2 border-gray-200 pt-4 dark:border-gray-700">
           <h3 class="font-bold text-lg mb-2">Tilaukset</h3>
-          <p id="orders-virhe" class="text-red-600 text-sm"></p>
+          <p id="orders-virhe" class="text-red-600 text-sm dark:text-red-400"></p>
           <div id="orders-lista"></div>
         </section>
       </dialog>
 
       <dialog
         id="edit-modal"
-        class="m-auto rounded p-6 shadow-2xl backdrop:bg-black/50"
+        class="m-auto rounded p-6 shadow-2xl backdrop:bg-black/50 dark:bg-gray-800 dark:text-gray-100"
       >
         <h2 class="font-bold text-xl mb-4">Muokkaa käyttäjää</h2>
         <form id="edit-form" class="flex flex-col gap-3">
-          <input id="edit-username" type="text" required class="border rounded p-2" />
-          <input id="edit-email" type="email" required class="border rounded p-2" />
-          <select id="edit-role" class="border rounded p-2">
+          <input id="edit-username" type="text" required class="border rounded p-2 dark:bg-gray-700 dark:border-gray-600" />
+          <input id="edit-email" type="email" required class="border rounded p-2 dark:bg-gray-700 dark:border-gray-600" />
+          <select id="edit-role" class="border rounded p-2 dark:bg-gray-700 dark:border-gray-600">
             <option value="customer">customer</option>
             <option value="admin">admin</option>
           </select>
           <div class="flex gap-2 justify-end">
-            <button type="button" id="edit-sulje" class="border rounded px-4 py-2">
+            <button type="button" id="edit-sulje" class="border rounded px-4 py-2 dark:border-gray-500 dark:hover:bg-gray-700">
               Peruuta
             </button>
-            <p id="edit-virhe" class="text-red-600 text-sm"></p>
+            <p id="edit-virhe" class="text-red-600 text-sm dark:text-red-400"></p>
             <button
               type="submit"
-              class="border-2 border-black bg-white rounded px-4 py-2 font-bold"
+              class="border-2 border-black bg-white rounded px-4 py-2 font-bold dark:bg-gray-700 dark:text-white dark:border-gray-400 dark:hover:bg-gray-600"
             >
               Tallenna
             </button>
@@ -229,37 +250,51 @@
         data-view
         class="hidden max-w-3xl mx-auto m-10 px-5"
       >
-        <h1 class="text-4xl font-bold mb-6">Meistä</h1>
+        <h1 class="text-4xl font-bold mb-6 text-blue-700 dark:text-blue-400">
+          Meistä
+        </h1>
 
-        <p class="text-gray-700 mb-4">
+        <p class="text-gray-700 mb-4 dark:text-gray-300">
           Olemme tiimi, joka haluaa helpottaa ruokapaikan valintaa. Tällä
           sivustolla voit selata ravintoloita ja löytää sopivan paikan nopeasti.
         </p>
 
-        <h2 class="text-2xl font-semibold mt-8 mb-3">Mikä tämä sivusto on?</h2>
-        <p class="text-gray-700 mb-4">
+        <h2 class="text-2xl font-semibold mt-8 mb-3 text-blue-600 dark:text-blue-300">
+          Mikä tämä sivusto on?
+        </h2>
+        <p class="text-gray-700 mb-4 dark:text-gray-300">
           Sivusto kokoaa ravintolat yhteen paikkaan. Voit katsoa ravintoloiden
           tiedot ja päättää, minne menet syömään.
         </p>
 
-        <h2 class="text-2xl font-semibold mt-8 mb-3">Tiimimme</h2>
+        <h2 class="text-2xl font-semibold mt-8 mb-3 text-blue-600 dark:text-blue-300">
+          Tiimimme
+        </h2>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          <div class="border-2 border-gray-300 rounded-2xl p-4 text-center">
-            <h3 class="font-bold">David</h3>
-            <p class="text-gray-600 text-sm">Kehittäjä</p>
+          <div
+            class="border-2 border-blue-200 bg-blue-50 rounded-2xl p-4 text-center dark:border-blue-800 dark:bg-blue-950"
+          >
+            <h3 class="font-bold text-blue-900 dark:text-blue-100">David</h3>
+            <p class="text-blue-600 text-sm dark:text-blue-300">Kehittäjä</p>
           </div>
-          <div class="border-2 border-gray-300 rounded-2xl p-4 text-center">
-            <h3 class="font-bold">Eemil</h3>
-            <p class="text-gray-600 text-sm">Kehittäjä</p>
+          <div
+            class="border-2 border-blue-200 bg-blue-50 rounded-2xl p-4 text-center dark:border-blue-800 dark:bg-blue-950"
+          >
+            <h3 class="font-bold text-blue-900 dark:text-blue-100">Eemil</h3>
+            <p class="text-blue-600 text-sm dark:text-blue-300">Kehittäjä</p>
           </div>
-          <div class="border-2 border-gray-300 rounded-2xl p-4 text-center">
-            <h3 class="font-bold">Onni</h3>
-            <p class="text-gray-600 text-sm">Kehittäjä</p>
+          <div
+            class="border-2 border-blue-200 bg-blue-50 rounded-2xl p-4 text-center dark:border-blue-800 dark:bg-blue-950"
+          >
+            <h3 class="font-bold text-blue-900 dark:text-blue-100">Onni</h3>
+            <p class="text-blue-600 text-sm dark:text-blue-300">Kehittäjä</p>
           </div>
         </div>
 
-        <h2 class="text-2xl font-semibold mt-8 mb-3">Yhteystiedot</h2>
-        <p class="text-gray-700">sähköposti@example.com</p>
+        <h2 class="text-2xl font-semibold mt-8 mb-3 text-blue-600 dark:text-blue-300">
+          Yhteystiedot
+        </h2>
+        <p class="text-gray-700 dark:text-gray-300">sähköposti@example.com</p>
       </section>
     </main>
 
