@@ -5,10 +5,31 @@ import {
   tyhjennaKori,
 } from './ostoskori.ts';
 import {apiUrl} from './variables.ts';
+import {
+  laskeToimitusReitti,
+  laskeToimitusAikaMin,
+  muotoileAika,
+} from './reitti.ts';
+
+type RavintolaTieto = {restaurant_id: number; name: string; location: string};
+
+let ravintolat: RavintolaTieto[] = [];
+export const asetaRavintolat = (lista: RavintolaTieto[]) => {
+  ravintolat = lista;
+};
 
 const nappiTyyli =
   'border-2 border-black rounded-md px-2 bg-white cursor-pointer transition ' +
   'hover:bg-blue-600 hover:text-white active:scale-95 active:bg-blue-800';
+
+// Hakee kirjautuneen käyttäjän osoitteen (localStorage tai backend)
+const haeKayttajanOsoite = async (): Promise<string | null> => {
+  const token = localStorage.getItem('token');
+  if (!token) return null;
+
+  const osoite = localStorage.getItem('toimitusosoite');
+  return osoite && osoite.trim() !== '' ? osoite : null;
+};
 
 // Päivittää korin nappiin kappalemäärän
 const paivitaMaara = () => {
@@ -97,6 +118,68 @@ const piirraKori = () => {
   yhteensa.className = 'font-bold mt-3';
   yhteensa.textContent = `Yhteensä: ${summa.toFixed(2)} €`;
 
+  // Toimitusmatkan ajan laskeminen
+  const toimitus = document.createElement('div');
+  toimitus.className = 'mt-3 flex flex-col gap-2';
+
+  const laskeNappi = document.createElement('button');
+  laskeNappi.textContent = 'Laske toimitusaika';
+  laskeNappi.className = nappiTyyli + ' py-1';
+
+  const tulos = document.createElement('div');
+  tulos.className = 'text-sm';
+
+  laskeNappi.addEventListener('click', async () => {
+    tulos.textContent = 'Lasketaan...';
+    laskeNappi.disabled = true;
+
+    try {
+      const osoite = await haeKayttajanOsoite();
+      if (!osoite) {
+        tulos.textContent =
+          'Toimitusosoitetta ei löytynyt. Kirjaudu sisään ja lisää osoite profiiliisi.';
+        return;
+      }
+
+      // Ravintolat korin järjestyksessä, jokainen vain kerran
+      const ravintolatKorissa = [...new Set(kori.map((o) => o.restaurant_id))]
+        .map((id) => ravintolat.find((r) => r.restaurant_id === id))
+        .filter((r): r is RavintolaTieto => r !== undefined);
+
+      if (ravintolatKorissa.length === 0) {
+        tulos.textContent = 'Ravintolatietoja ei ole ladattu.';
+        return;
+      }
+
+      const reitti = await laskeToimitusReitti(ravintolatKorissa, osoite);
+      if (!reitti) {
+        tulos.textContent = `Osoitetta "${osoite}" ei löytynyt kartalta. Tarkista osoite profiilistasi.`;
+        return;
+      }
+
+      tulos.replaceChildren();
+      reitti.osuudet.forEach((o) => {
+        const osuusRivi = document.createElement('p');
+        const min = laskeToimitusAikaMin(o.km);
+        osuusRivi.textContent = `${o.mista} → ${o.mihin}: ${o.km.toFixed(1)} km (${muotoileAika(min)})`;
+        tulos.appendChild(osuusRivi);
+      });
+
+      const yhteensaRivi = document.createElement('p');
+      yhteensaRivi.className = 'font-bold';
+      const kokoAika = laskeToimitusAikaMin(reitti.yhteensaKm);
+      yhteensaRivi.textContent = `Matka yhteensä ${reitti.yhteensaKm.toFixed(1)} km, toimitusaika noin ${muotoileAika(kokoAika)}`;
+      tulos.appendChild(yhteensaRivi);
+    } catch (error) {
+      console.error('Reitin laskenta epäonnistui:', error);
+      tulos.textContent = 'Laskenta epäonnistui, yritä uudelleen.';
+    } finally {
+      laskeNappi.disabled = false;
+    }
+  });
+
+  toimitus.append(laskeNappi, tulos);
+
   const tyhjennaNappi = document.createElement('button');
   tyhjennaNappi.textContent = 'Tyhjennä kori';
   tyhjennaNappi.className = nappiTyyli + ' mt-2 py-1';
@@ -111,7 +194,7 @@ const piirraKori = () => {
   napit.className = 'flex gap-2';
   napit.append(tyhjennaNappi, tilaaNappi);
 
-  sailio.append(yhteensa, napit);
+  sailio.append(yhteensa, toimitus, napit);
 };
 
 export const alustaKori = () => {

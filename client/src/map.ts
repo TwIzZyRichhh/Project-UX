@@ -33,7 +33,7 @@ let map: L.Map | null = null;
 let markersAdded = false;
 
 /** Turns an address into coordinates (OpenStreetMap Nominatim), cached in localStorage. */
-async function geocode(address: string): Promise<L.LatLngTuple | null> {
+export async function geocode(address: string): Promise<L.LatLngTuple | null> {
   const key = `geo:${address}`;
   const cached = localStorage.getItem(key);
   if (cached) return JSON.parse(cached) as L.LatLngTuple;
@@ -115,3 +115,4 @@ export async function showRestaurantMap(restaurants: MapRestaurant[]) {
 
   if (bounds.isValid()) currentMap.fitBounds(bounds, { padding: [40, 40] });
 }
+

@@ -5,7 +5,7 @@ import {alustaRegister} from './register.ts';
 import { alustaAdmin } from './admin.ts';
 import { showRestaurantMap } from "./map";
 import {lisaaKoriin} from './ostoskori.ts';
-import {alustaKori} from './ostoskori-UI.ts';
+import { alustaKori, asetaRavintolat } from './ostoskori-UI.ts';
 
 
 type Ravintola = {
@@ -153,6 +153,7 @@ const naytaRavintolat = async () => {
   try {
     const ravintolat = await haeRavintolat();
     ladatutRavintolat = ravintolat;
+        asetaRavintolat(ravintolat);
     const sailio = document.querySelector<HTMLDivElement>('#ravintolat');
     if (!sailio) return;
 
