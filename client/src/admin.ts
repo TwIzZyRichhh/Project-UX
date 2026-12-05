@@ -8,7 +8,7 @@ type Kayttaja = {
   user_address: string | null;
 };
 
-type Orders = {
+export type Orders = {
   order_id: number;
   user_name: string;
   user_address: string | null;
@@ -17,13 +17,13 @@ type Orders = {
   price: string;
 };
 
-const otsikot = () => ({
+export const otsikot = () => ({
   'Content-Type': 'application/json',
   Authorization: `Bearer ${localStorage.getItem('token')}`,
 });
 
 // Lukee backendin virheviestin ja heittää siitä Errorin
-const tarkistaVastaus = async (response: Response) => {
+export const tarkistaVastaus = async (response: Response) => {
   if (response.ok) return;
   let viesti = '';
   try {
@@ -130,7 +130,7 @@ export const alustaAdmin = () => {
         const muokkaa = document.createElement('button');
         muokkaa.textContent = 'Muokkaa';
         muokkaa.className =
-          'border-2 border-black bg-white rounded px-3 py-1 hover:bg-gray-200';
+          'cursor-pointer border-2 border-black bg-white rounded px-3 py-1 hover:bg-gray-200 dark:bg-gray-500 dark:hover:bg-gray-600';
         muokkaa.addEventListener('click', () => {
           muokattavaId = kayttaja.user_id;
           if (editUsername) editUsername.value = kayttaja.user_name;
@@ -147,7 +147,7 @@ export const alustaAdmin = () => {
           const poista = document.createElement('button');
           poista.textContent = 'Poista';
           poista.className =
-            'border-2 border-red-700 text-red-700 rounded px-3 py-1 hover:bg-red-100';
+            'cursor-pointer border-2 border-red-700 text-red-700 rounded px-3 py-1 hover:bg-red-100';
           poista.addEventListener('click', async () => {
             if (!confirm(`Poistetaanko käyttäjä ${kayttaja.user_name}?`)) {
               return;
@@ -218,7 +218,7 @@ export const alustaAdmin = () => {
         const kuittaa = document.createElement('button');
         kuittaa.textContent = 'Kuittaa';
         kuittaa.className =
-          'border-2 border-green-700 text-green-700 rounded px-3 py-1 hover:bg-green-100';
+          'cursor-pointer border-2 border-green-700 text-green-700 rounded px-3 py-1 hover:bg-green-100';
         kuittaa.addEventListener('click', async () => {
           if (
             !confirm(

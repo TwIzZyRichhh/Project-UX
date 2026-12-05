@@ -2,11 +2,11 @@ import './style.css';
 import {apiUrl} from './variables.ts';
 import {alustaLogin} from './login.ts';
 import {alustaRegister} from './register.ts';
-import { alustaAdmin } from './admin.ts';
-import { showRestaurantMap } from "./map";
+import {alustaAdmin} from './admin.ts';
+import {alustaProfiili} from './profile.ts';
+import {showRestaurantMap} from './map';
 import {lisaaKoriin} from './ostoskori.ts';
-import { alustaKori, asetaRavintolat } from './ostoskori-UI.ts';
-
+import {alustaKori, asetaRavintolat} from './ostoskori-UI.ts';
 
 type Ravintola = {
   restaurant_id: number;
@@ -96,10 +96,10 @@ const avaaMenu = async (ravintola: Ravintola) => {
       const lisaaNappi = document.createElement('button');
       lisaaNappi.textContent = 'Lisää koriin';
       lisaaNappi.className =
-      'border-2 border-black rounded-md px-2 bg-white cursor-pointer ' +
-      'transition hover:bg-blue-600 hover:text-white ' +
-      'active:scale-95 active:bg-blue-800 ' +
-      'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700';
+        'border-2 border-black rounded-md px-2 bg-white dark:bg-gray-500 cursor-pointer ' +
+        'transition hover:bg-blue-600 hover:text-white ' +
+        'active:scale-95 active:bg-blue-800 ' +
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700';
       lisaaNappi.addEventListener('click', () => {
         lisaaKoriin({
           food_id: rivi.food_id,
@@ -122,7 +122,8 @@ const avaaMenu = async (ravintola: Ravintola) => {
 
 const luoKortti = (ravintola: Ravintola): HTMLElement => {
   const kortti = document.createElement('div');
-  kortti.className = 'max-w-sm rounded overflow-hidden shadow-lg bg-gray-400 flex flex-col h-full';
+  kortti.className =
+    'max-w-sm rounded overflow-hidden shadow-lg bg-gray-400 flex flex-col h-full';
 
   kortti.innerHTML = `
     <div class="px-6 py-4 flex-1">
@@ -131,7 +132,7 @@ const luoKortti = (ravintola: Ravintola): HTMLElement => {
       <p class="text-gray-700 text-base">${ravintola.restaurant_description}</p>
     </div>
     <div class="px-6 pt-4 pb-4">
-      <button class="ruokalista-nappi bg-white !text-black font-bold py-2 px-4 rounded-md border-2 border-black hover:bg-blue-700 hover:!text-white">
+      <button class="ruokalista-nappi cursor-pointer bg-white !text-black font-bold py-2 px-4 rounded-md border-2 border-black hover:bg-blue-700 hover:!text-white">
         Ruokalista
       </button>
       <p class="text-sm mt-2">Arkena lounastarjous klo 10-13.</p>
@@ -153,7 +154,7 @@ const naytaRavintolat = async () => {
   try {
     const ravintolat = await haeRavintolat();
     ladatutRavintolat = ravintolat;
-        asetaRavintolat(ravintolat);
+    asetaRavintolat(ravintolat);
     const sailio = document.querySelector<HTMLDivElement>('#ravintolat');
     if (!sailio) return;
 
@@ -175,7 +176,7 @@ const lounasTarjous = (): boolean => {
   const tunti = nyt.getHours();
   const arkipaiva = paiva >= 1 && paiva <= 5;
   return arkipaiva && tunti >= 10 && tunti < 13;
-}
+};
 const laskeHinta = (hinta: number): number => {
   if (!lounasTarjous()) return hinta;
   return Math.max(0, hinta - 2);
@@ -183,12 +184,13 @@ const laskeHinta = (hinta: number): number => {
 alustaLogin();
 alustaRegister();
 alustaAdmin();
+alustaProfiili();
 alustaKori();
 naytaRavintolat();
 
 // ---------- Sivujen vaihto (Koti / Ravintolat / Meistä) ----------
 
-const sivut = ['koti', 'ravintolat', 'meista'];
+const sivut = ['koti', 'ravintolat', 'meista', 'profiili'];
 
 const naytaSivu = () => {
   let sivu = location.hash.slice(1);
@@ -212,22 +214,22 @@ const naytaSivu = () => {
   }
 };
 
-const themeBtn = document.getElementById("theme-btn") as HTMLButtonElement;
+const themeBtn = document.getElementById('theme-btn') as HTMLButtonElement;
 
 function applyTheme(dark: boolean) {
-  document.documentElement.classList.toggle("dark", dark);
-  themeBtn.textContent = dark ? "☀️ Vaalea" : "🌙 Tumma";
-  localStorage.setItem("theme", dark ? "dark" : "light");
+  document.documentElement.classList.toggle('dark', dark);
+  themeBtn.textContent = dark ? '☀️ Vaalea' : '🌙 Tumma';
+  localStorage.setItem('theme', dark ? 'dark' : 'light');
 }
 
-const saved = localStorage.getItem("theme");
+const saved = localStorage.getItem('theme');
 applyTheme(
-  saved === "dark" ||
-    (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches),
+  saved === 'dark' ||
+    (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches),
 );
 
-themeBtn.addEventListener("click", () => {
-  applyTheme(!document.documentElement.classList.contains("dark"));
+themeBtn.addEventListener('click', () => {
+  applyTheme(!document.documentElement.classList.contains('dark'));
 });
 
 document
@@ -239,4 +241,4 @@ document
   });
 
 window.addEventListener('hashchange', naytaSivu);
-naytaSivu()
+naytaSivu();
