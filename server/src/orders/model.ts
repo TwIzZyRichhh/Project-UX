@@ -43,6 +43,26 @@ export const fetchOrder = async (id: number) => {
   }
 };
 
+export const fetchUserOrders = async (id: number) => {
+  try {
+    const [rows] = await db.query<RowDataPacket[]>(
+      `
+      SELECT o.order_id, r.name AS restaurant_name, f.food_name, f.price,
+             u.user_name, u.user_address
+      FROM orders o
+      JOIN restaurants r ON r.restaurant_id = o.restaurant_id
+      JOIN \`user\` u ON u.user_id = o.user_id
+      JOIN food f ON f.food_id = o.food_id
+      WHERE o.user_id = ?
+      `,
+      [id],
+    );
+    return {ok: true, data: rows};
+  } catch (e) {
+    console.error('error', e);
+    return {ok: false, error: 'Database error'};
+  }
+};
 
 export const createOrder = async (
   userId: number,

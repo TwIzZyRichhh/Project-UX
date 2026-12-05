@@ -50,13 +50,18 @@ export const paivitaLoginNappi = () => {
   const loginBtn = document.querySelector<HTMLButtonElement>('#login-btn');
   const registerBtn =
     document.querySelector<HTMLButtonElement>('#register-btn');
+  const profileBtn = document.querySelector<HTMLButtonElement>(
+    '[data-page="profiili"]',
+  );
 
   const nimi = localStorage.getItem('user_name');
+  const kirjautunut = !!localStorage.getItem('token');
   if (loginBtn) {
     loginBtn.textContent = nimi ? `Kirjaudu ulos (${nimi})` : 'Kirjaudu';
   }
   // piilotetaan Rekisteröidy-nappi kun ollaan kirjautuneena
-  registerBtn?.classList.toggle('hidden', !!localStorage.getItem('token'));
+  registerBtn?.classList.toggle('hidden', kirjautunut);
+  profileBtn?.classList.toggle('hidden', !kirjautunut);
   const onAdmin = localStorage.getItem('user_role') === 'admin';
   document.querySelector('#admin-btn')?.classList.toggle('hidden', !onAdmin);
 };
@@ -73,7 +78,7 @@ export const alustaLogin = () => {
       // kirjaudutaan ulos
       localStorage.removeItem('token');
       localStorage.removeItem('user_name');
-      localStorage.removeItem('user_role')
+      localStorage.removeItem('user_role');
       paivitaLoginNappi();
     } else {
       if (loginVirhe) loginVirhe.textContent = '';
@@ -87,7 +92,7 @@ export const alustaLogin = () => {
 
   loginForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    console.log("login submit")
+    console.log('login submit');
     const username =
       document.querySelector<HTMLInputElement>('#login-username')?.value ?? '';
     const password =
@@ -98,6 +103,7 @@ export const alustaLogin = () => {
       localStorage.setItem('token', kayttaja.token);
       localStorage.setItem('user_name', kayttaja.user_name);
       localStorage.setItem('user_role', kayttaja.user_role);
+      localStorage.setItem('user_id', `${kayttaja.user_id}`);
       loginForm.reset();
       loginModal?.close();
       paivitaLoginNappi();

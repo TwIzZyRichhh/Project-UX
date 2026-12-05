@@ -1,5 +1,11 @@
 import type {Request, Response} from 'express';
-import {createOrder, deleteOrder, fetchOrder, fetchOrders} from './model.ts';
+import {
+  createOrder,
+  deleteOrder,
+  fetchOrder,
+  fetchOrders,
+  fetchUserOrders,
+} from './model.ts';
 
 export const getOrders = async (_req: Request, res: Response) => {
   const result = await fetchOrders();
@@ -11,6 +17,14 @@ export const getOrders = async (_req: Request, res: Response) => {
 
 export const getOrderById = async (req: Request, res: Response) => {
   const result = await fetchOrder(Number(req.params.id));
+  if (!result.ok) {
+    return res.status(500).json({message: result.error});
+  }
+  return res.json(result.data);
+};
+
+export const getUsersOrders = async (req: Request, res: Response) => {
+  const result = await fetchUserOrders(Number(req.user?.user_id));
   if (!result.ok) {
     return res.status(500).json({message: result.error});
   }

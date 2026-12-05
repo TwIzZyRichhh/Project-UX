@@ -4,6 +4,7 @@ import {
   getOrderById,
   postOrder,
   removeOrder,
+  getUsersOrders,
 } from './controller.ts';
 import {
   authenticateToken,
@@ -22,4 +23,5 @@ orderRouter
   .get(authenticateToken, requireAdmin, getOrderById)
   .delete(authenticateToken, requireAdmin, removeOrder);
 
+orderRouter.route('/user/:id').get(authenticateToken, getUsersOrders);
 export default orderRouter;
