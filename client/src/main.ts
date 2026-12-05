@@ -123,21 +123,27 @@ const avaaMenu = async (ravintola: Ravintola) => {
 const luoKortti = (ravintola: Ravintola): HTMLElement => {
   const kortti = document.createElement('div');
   kortti.className =
-    'max-w-sm rounded overflow-hidden shadow-lg bg-gray-400 flex flex-col h-full';
+  'flex h-full flex-col rounded-lg border border-zinc-200 bg-white ' +
+  'dark:border-zinc-800 dark:bg-zinc-900';
 
   kortti.innerHTML = `
-    <div class="px-6 py-4 flex-1">
-      <div class="font-bold text-xl mb-2">${ravintola.name}</div>
-      <p class="text-gray-700 text-sm mb-2">${ravintola.location} · ${ravintola.restaurant_type}</p>
-      <p class="text-gray-700 text-base">${ravintola.restaurant_description}</p>
-    </div>
-    <div class="px-6 pt-4 pb-4">
-      <button class="ruokalista-nappi cursor-pointer bg-white !text-black font-bold py-2 px-4 rounded-md border-2 border-black hover:bg-blue-700 hover:!text-white">
-        Ruokalista
-      </button>
-      <p class="text-sm mt-2">Arkena lounastarjous klo 10-13.</p>
-    </div>
-  `;
+  <div class="flex-1 p-5">
+    <h3 class="text-base font-semibold">${ravintola.name}</h3>
+    <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+      ${ravintola.location} · ${ravintola.restaurant_type}
+    </p>
+    <p class="mt-3 text-sm text-zinc-600 dark:text-zinc-300">
+      ${ravintola.restaurant_description}
+    </p>
+  </div>
+  <div class="flex items-center justify-between gap-3 border-t border-zinc-200 px-5 py-3 dark:border-zinc-800">
+    <span class="text-xs text-zinc-500 dark:text-zinc-400">Lounas arkisin 10–13</span>
+    <button class="ruokalista-nappi rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white
+                   hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300">
+      Ruokalista
+    </button>
+  </div>
+`;
 
   const nappi = kortti.querySelector<HTMLButtonElement>('.ruokalista-nappi');
   nappi?.addEventListener('click', () => {
@@ -179,7 +185,7 @@ const lounasTarjous = (): boolean => {
 };
 const laskeHinta = (hinta: number): number => {
   if (!lounasTarjous()) return hinta;
-  return Math.max(0, hinta - 2);
+  return Math.round(hinta * 0.9 * 100) / 100;
 };
 alustaLogin();
 alustaRegister();

@@ -1,2 +1,10 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
+@layer base {
+  button {
+    @apply cursor-pointer transition duration-150 ease-out
+           hover:scale-105 active:scale-95
+           disabled:cursor-not-allowed disabled:hover:scale-100 disabled:active:scale-100
+           motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100;
+  }
+}
