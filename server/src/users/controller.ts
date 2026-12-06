@@ -5,6 +5,7 @@ import {
   listUser,
   listUsers,
   updateUser,
+  updateUserAddress,
 } from './model.ts';
 
 export const getAllUsers = async (_req: Request, res: Response) => {
@@ -19,6 +20,11 @@ export const getUser = async (req: Request, res: Response) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) {
     return res.status(400).json({message: 'Invalid user id'});
+  }
+
+  // Käyttäjä saa hakea vain oman tietueensa, admin kenen tahansa
+  if (Number(req.user?.user_id) !== id && req.user?.user_role !== 'admin') {
+    return res.status(403).json({message: 'Forbidden'});
   }
 
   const result = await listUser(id);
@@ -89,11 +95,43 @@ export const putUser = async (req: Request, res: Response) => {
       return res.status(404).json({message: 'User not found'});
     }
     if (result.error === 'duplicate') {
-      return res.status(409).json({message: 'Username or email already in use'});
+      return res
+        .status(409)
+        .json({message: 'Username or email already in use'});
     }
     return res.status(500).json({message: 'Internal server error'});
   }
   return res.json({message: 'User updated'});
+};
+
+export const putUserAddress = async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({message: 'Invalid user id'});
+  }
+
+  // Käyttäjä saa muokata vain omaa osoitettaan
+  if (Number(req.user?.user_id) !== id) {
+    return res
+      .status(403)
+      .json({message: 'You can only edit your own address'});
+  }
+
+  const raw = req.body?.user_address;
+  if (raw !== undefined && raw !== null && typeof raw !== 'string') {
+    return res.status(400).json({message: 'Invalid address'});
+  }
+
+  const osoite = (raw ?? '').trim().slice(0, 255);
+  const result = await updateUserAddress(id, osoite || null);
+
+  if (!result.ok) {
+    if (result.error === 'not_found') {
+      return res.status(404).json({message: 'User not found'});
+    }
+    return res.status(500).json({message: 'Internal server error'});
+  }
+  return res.json({message: 'Address updated'});
 };
 
 export const deleteUserById = async (req: Request, res: Response) => {
@@ -102,8 +140,10 @@ export const deleteUserById = async (req: Request, res: Response) => {
     return res.status(400).json({message: 'Invalid user id'});
   }
 
-  if (req.user?.user_id === id) {
-    return res.status(400).json({message: 'You cannot delete your own account'});
+  if (Number(req.user?.user_id) === id) {
+    return res
+      .status(400)
+      .json({message: 'You cannot delete your own account'});
   }
 
   const result = await deleteUser(id);

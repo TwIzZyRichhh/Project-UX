@@ -138,3 +138,19 @@ export const deleteUser = async (id: number) => {
     conn.release();
   }
 };
+
+export const updateUserAddress = async (id: number, address: string | null) => {
+  try {
+    const [result] = await db.query<ResultSetHeader>(
+      `UPDATE \`user\` SET user_address = ? WHERE user_id = ?`,
+      [address, id],
+    );
+    if (result.affectedRows === 0) {
+      return {ok: false, error: 'not_found'};
+    }
+    return {ok: true};
+  } catch (error) {
+    console.error('error', error);
+    return {ok: false, error: 'Database error'};
+  }
+};

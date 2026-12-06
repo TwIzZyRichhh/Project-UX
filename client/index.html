@@ -1,10 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="fi">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>client</title>
+    <title>Ravintolahaku – ravintolat ja ruokalistat</title>
+    <meta
+      name="description"
+      content="Löydä parhaat ravintolat ja katso päivän ruokalistat yhdestä paikasta."
+    />
+    <link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin />
     <script>
       // Asettaa teeman heti, ettei sivu välähdä väärällä värillä
       const savedTheme = localStorage.getItem('theme');
@@ -18,8 +23,8 @@
   </head>
 
   <body class="bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100">
-        <nav
-      class="flex flex-wrap justify-center gap-2 md:gap-4 m-3 md:m-5 border-gray-400 border-2 p-3 rounded-2xl dark:border-gray-600"
+    <nav
+      class="flex flex-wrap justify-center gap-2 md:gap-4 m-3 md:m-5 border-gray-500 border-2 p-3 rounded-2xl"
       aria-label="Päävalikko"
     >
       <button
@@ -120,6 +125,7 @@
         <div id="kori-sisalto"></div>
       </dialog>
     </nav>
+
     <dialog
       id="login-modal"
       class="m-auto rounded p-6 shadow-2xl backdrop:bg-black/50 dark:bg-gray-800 dark:text-gray-100"
@@ -131,16 +137,16 @@
           type="text"
           placeholder="Käyttäjänimi"
           required
-          class="border rounded p-2 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400"
+          class="border rounded p-2 placeholder-gray-600 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-300"
         />
         <input
           id="login-password"
           type="password"
           placeholder="Salasana"
           required
-          class="border rounded p-2 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400"
+          class="border rounded p-2 placeholder-gray-600 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-300"
         />
-        <p id="login-virhe" class="text-red-600 text-sm dark:text-red-400"></p>
+        <p id="login-virhe" class="text-red-700 text-sm dark:text-red-300"></p>
         <div class="flex gap-2 justify-end">
           <button
             type="button"
@@ -151,7 +157,7 @@
           </button>
           <button
             type="submit"
-            class="border-2 border-black bg-white rounded px-4 py-2 font-bold dark:bg-gray-700 dark:text-white dark:border-gray-400 dark:hover:bg-gray-600"
+            class="border-2 border-black bg-white text-gray-900 rounded px-4 py-2 font-bold dark:bg-gray-700 dark:text-white dark:border-gray-400 dark:hover:bg-gray-600"
           >
             Kirjaudu
           </button>
@@ -170,26 +176,26 @@
           type="text"
           placeholder="Käyttäjänimi"
           required
-          class="border rounded p-2 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400"
+          class="border rounded p-2 placeholder-gray-600 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-300"
         />
         <input
           id="register-email"
           type="email"
           placeholder="Sähköposti"
           required
-          class="border rounded p-2 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400"
+          class="border rounded p-2 placeholder-gray-600 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-300"
         />
         <input
           id="register-password"
           type="password"
-          placeholder="Salasana"
+          placeholder="Salasana (väh. 8 merkkiä)"
           minlength="8"
           required
-          class="border rounded p-2 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400"
+          class="border rounded p-2 placeholder-gray-600 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-300"
         />
         <p
           id="register-virhe"
-          class="text-red-600 text-sm dark:text-red-400"
+          class="text-red-700 text-sm dark:text-red-300"
         ></p>
         <div class="flex gap-2 justify-end">
           <button
@@ -201,13 +207,14 @@
           </button>
           <button
             type="submit"
-            class="border-2 border-black bg-white rounded px-4 py-2 font-bold dark:bg-gray-700 dark:text-white dark:border-gray-400 dark:hover:bg-gray-600"
+            class="border-2 border-black bg-white text-gray-900 rounded px-4 py-2 font-bold dark:bg-gray-700 dark:text-white dark:border-gray-400 dark:hover:bg-gray-600"
           >
             Luo tili
           </button>
         </div>
       </form>
     </dialog>
+
     <main>
       <!-- Koti -->
       <section
@@ -215,16 +222,16 @@
         data-view
         class="max-w-3xl mx-auto m-10 px-5 text-center"
       >
-        <h1 class="text-4xl font-bold mb-4 text-blue-700 dark:text-blue-400">
+        <h1 class="text-4xl font-bold mb-4 text-blue-700 dark:text-blue-300">
           Tervetuloa!
         </h1>
-        <p class="text-blue-600 dark:text-blue-300">
+        <p class="text-blue-700 dark:text-blue-200">
           Löydä parhaat ravintolat yhdestä paikasta.
         </p>
         <!-- Kartta (Leaflet) -->
         <div
           id="map"
-          class="h-96 m-10 rounded-2xl border-2 border-blue-200 dark:border-blue-800"
+          class="h-96 m-4 md:m-10 rounded-2xl border-2 border-blue-300 dark:border-blue-700"
         ></div>
       </section>
 
@@ -238,7 +245,7 @@
 
       <dialog
         id="menu-modal"
-        class="m-auto rounded-lg p-6 w-full max-w-lg backdrop:bg-black/50 dark:bg-gray-800 dark:text-gray-100"
+        class="m-auto rounded-lg p-4 sm:p-6 w-[95vw] max-w-lg backdrop:bg-black/50 dark:bg-gray-800 dark:text-gray-100"
       >
         <div class="flex justify-between items-center mb-4">
           <h2 id="modal-otsikko" class="font-bold text-xl"></h2>
@@ -254,7 +261,7 @@
 
       <dialog
         id="admin-modal"
-        class="m-auto rounded-lg p-6 w-full max-w-3xl backdrop:bg-black/50 dark:bg-gray-800 dark:text-gray-100"
+        class="m-auto rounded-lg p-4 sm:p-6 w-[95vw] max-w-3xl backdrop:bg-black/50 dark:bg-gray-800 dark:text-gray-100"
       >
         <div class="flex justify-between items-center mb-4">
           <h2 class="font-bold text-xl">Käyttäjät</h2>
@@ -265,15 +272,15 @@
             Sulje
           </button>
         </div>
-        <p id="admin-virhe" class="text-red-600 text-sm dark:text-red-400"></p>
+        <p id="admin-virhe" class="text-red-700 text-sm dark:text-red-300"></p>
         <div id="admin-lista"></div>
         <section
-          class="mt-6 border-t-2 border-gray-200 pt-4 dark:border-gray-700"
+          class="mt-6 border-t-2 border-gray-300 pt-4 dark:border-gray-600"
         >
           <h3 class="font-bold text-lg mb-2">Tilaukset</h3>
           <p
             id="orders-virhe"
-            class="text-red-600 text-sm dark:text-red-400"
+            class="text-red-700 text-sm dark:text-red-300"
           ></p>
           <div id="orders-lista"></div>
         </section>
@@ -314,11 +321,11 @@
             </button>
             <p
               id="edit-virhe"
-              class="text-red-600 text-sm dark:text-red-400"
+              class="text-red-700 text-sm dark:text-red-300"
             ></p>
             <button
               type="submit"
-              class="cursor-pointer border-2 border-black bg-white rounded px-4 py-2 font-bold dark:bg-gray-700 dark:text-white dark:border-gray-400 dark:hover:bg-gray-600"
+              class="cursor-pointer border-2 border-black bg-white text-gray-900 rounded px-4 py-2 font-bold dark:bg-gray-700 dark:text-white dark:border-gray-400 dark:hover:bg-gray-600"
             >
               Tallenna
             </button>
@@ -327,7 +334,7 @@
       </dialog>
 
       <!-- Meistä -->
-      <section
+       <section
         id="page-meista"
         data-view
         class="hidden max-w-3xl mx-auto m-10 px-5"
@@ -385,23 +392,59 @@
         <p class="text-gray-700 dark:text-gray-300">sähköposti@example.com</p>
       </section>
 
+      <!-- Profiili -->
       <section
         id="page-profiili"
         data-view
         class="hidden max-w-3xl mx-auto m-10 px-5"
       >
-        <h1 class="text-4xl font-bold mb-6 text-blue-700 dark:text-blue-400">
+        <h1 class="text-4xl font-bold mb-6 text-blue-700 dark:text-blue-300">
           Profiili
         </h1>
+
+        <section class="mb-10">
+          <h2
+            class="text-2xl font-semibold mb-3 text-blue-700 dark:text-blue-300"
+          >
+            Osoitteeni
+          </h2>
+          <form
+            id="osoite-form"
+            class="flex flex-col gap-2 sm:flex-row sm:items-end"
+          >
+            <div class="flex-1">
+              <label for="osoite-input" class="block text-sm font-medium mb-1">
+                Toimitusosoite
+              </label>
+              <input
+                id="osoite-input"
+                type="text"
+                maxlength="255"
+                autocomplete="street-address"
+                placeholder="Esim. Esimerkkikatu 1, 00100 Helsinki"
+                class="w-full border rounded p-2 placeholder-gray-600 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-300"
+              />
+            </div>
+            <button
+              type="submit"
+              class="cursor-pointer border-2 border-black bg-white text-gray-900 rounded px-4 py-2 font-bold hover:bg-gray-200
+                     dark:bg-gray-700 dark:text-white dark:border-gray-400 dark:hover:bg-gray-600"
+            >
+              Tallenna
+            </button>
+          </form>
+          <p id="osoite-viesti" class="mt-2 text-sm" role="status"></p>
+        </section>
+
         <section>
           <h2
-            class="text-2xl font-semibold mb-3 text-blue-600 dark:text-blue-300"
+            class="text-2xl font-semibold mb-3 text-blue-700 dark:text-blue-300"
           >
             Omat tilaukset
           </h2>
           <p
             id="profiili-tilaus-virhe"
-            class="text-red-600 text-sm dark:text-red-400"
+            class="text-red-700 text-sm dark:text-red-300"
           ></p>
           <div id="profiili-tilaukset"></div>
         </section>

@@ -4,12 +4,13 @@ import {
   getUser,
   postUser,
   putUser,
+  putUserAddress,
   deleteUserById,
 } from './controller.ts';
 import {
   authenticateToken,
   requireAdmin,
-} from '../middlewares/authentication.ts'; // muuta polku ja nimi omaasi
+} from '../middlewares/authentication.ts';
 
 const userRouter = express.Router();
 
@@ -18,9 +19,11 @@ userRouter
   .get(authenticateToken, requireAdmin, getAllUsers)
   .post(postUser);
 
+userRouter.put('/:id/address', authenticateToken, putUserAddress);
+
 userRouter
   .route('/:id')
-  .get(authenticateToken, requireAdmin, getUser)
+  .get(authenticateToken, getUser)
   .put(authenticateToken, requireAdmin, putUser)
   .delete(authenticateToken, requireAdmin, deleteUserById);
 

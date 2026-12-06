@@ -8,11 +8,80 @@ export const alustaProfiili = () => {
   const tilausVirhe = document.querySelector<HTMLParagraphElement>(
     '#profiili-tilaus-virhe',
   );
+  const osoiteForm = document.querySelector<HTMLFormElement>('#osoite-form');
+  const osoiteInput = document.querySelector<HTMLInputElement>('#osoite-input');
+  const osoiteViesti =
+    document.querySelector<HTMLParagraphElement>('#osoite-viesti');
 
   if (!tilausLista || !tilausVirhe) return;
-  const userId = localStorage.getItem('user_id');
+
+  const haeUserId = () => localStorage.getItem('user_id');
+
+  // ---------- Osoite ----------
+
+  const naytaViesti = (teksti: string, virhe = false) => {
+    if (!osoiteViesti) return;
+    osoiteViesti.textContent = teksti;
+    osoiteViesti.className = virhe
+      ? 'mt-2 text-sm text-red-700 dark:text-red-300'
+      : 'mt-2 text-sm text-green-800 dark:text-green-300';
+  };
+
+  const haeOsoite = async (): Promise<string> => {
+    const res = await fetch(`${apiUrl}/users/${haeUserId()}`, {
+      headers: otsikot(),
+    });
+    await tarkistaVastaus(res);
+    const data = await res.json();
+    // listUser palauttaa rivit taulukkona, joten otetaan ensimmäinen
+    const kayttaja = Array.isArray(data) ? data[0] : data;
+    return kayttaja?.user_address ?? '';
+  };
+
+  const tallennaOsoite = async (osoite: string) => {
+    const res = await fetch(`${apiUrl}/users/${haeUserId()}/address`, {
+      method: 'PUT',
+      headers: otsikot(),
+      body: JSON.stringify({user_address: osoite}),
+    });
+    await tarkistaVastaus(res);
+  };
+
+  const lataaOsoite = async () => {
+    if (!osoiteForm || !osoiteInput) return;
+    naytaViesti('');
+
+    const kirjautunut = Boolean(localStorage.getItem('token'));
+    osoiteForm.classList.toggle('hidden', !kirjautunut);
+    if (!kirjautunut) return;
+
+    try {
+      osoiteInput.value = await haeOsoite();
+    } catch (error) {
+      console.error('Osoitteen haku epäonnistui:', error);
+      naytaViesti('Osoitteen haku epäonnistui.', true);
+    }
+  };
+
+  osoiteForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!osoiteInput) return;
+    try {
+      await tallennaOsoite(osoiteInput.value.trim());
+      naytaViesti('Osoite tallennettu.');
+    } catch (error) {
+      console.error('Osoitteen tallennus epäonnistui:', error);
+      naytaViesti(
+        error instanceof Error ? error.message : 'Tallennus epäonnistui.',
+        true,
+      );
+    }
+  });
+
+  // ---------- Tilaukset ----------
+
   const getOrder = async (): Promise<Orders[]> => {
-    const res = await fetch(`${apiUrl}/orders/user/${userId}`, {
+    const res = await fetch(`${apiUrl}/orders/user/${haeUserId()}`, {
       method: 'GET',
       headers: otsikot(),
     });
@@ -40,7 +109,7 @@ export const alustaProfiili = () => {
       }
 
       const lista = document.createElement('ul');
-      lista.className = 'divide-y divide-gray-200 dark:divide-gray-700';
+      lista.className = 'divide-y divide-gray-300 dark:divide-gray-600';
 
       tilaukset.forEach((tilaus) => {
         const rivi = document.createElement('li');
@@ -51,7 +120,7 @@ export const alustaProfiili = () => {
         ruoka.className = 'font-bold';
         ruoka.textContent = `Tilaus #${tilaus.order_id}: ${tilaus.food_name}`;
         const ravintola = document.createElement('div');
-        ravintola.className = 'text-sm text-gray-600 dark:text-gray-300';
+        ravintola.className = 'text-sm text-gray-700 dark:text-gray-300';
         ravintola.textContent = tilaus.restaurant_name;
         tiedot.append(ruoka, ravintola);
 
@@ -75,12 +144,13 @@ export const alustaProfiili = () => {
     }
   };
 
-  window.addEventListener('hashchange', () => {
-    if (location.hash === '#profiili') void naytaTilaukset();
-  });
-  window.addEventListener('authchange', () => {
-    if (location.hash === '#profiili') void naytaTilaukset();
-  });
+  const paivitaProfiili = () => {
+    if (location.hash !== '#profiili') return;
+    void lataaOsoite();
+    void naytaTilaukset();
+  };
 
-  if (location.hash === '#profiili') void naytaTilaukset();
+  window.addEventListener('hashchange', paivitaProfiili);
+  window.addEventListener('authchange', paivitaProfiili);
+  paivitaProfiili();
 };
