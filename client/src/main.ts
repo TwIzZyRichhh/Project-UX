@@ -123,22 +123,22 @@ const avaaMenu = async (ravintola: Ravintola) => {
 const luoKortti = (ravintola: Ravintola): HTMLElement => {
   const kortti = document.createElement('div');
   kortti.className =
-  'flex h-full flex-col rounded-lg border border-zinc-200 bg-white ' +
-  'dark:border-zinc-800 dark:bg-zinc-900';
+    'flex h-full min-w-0 flex-col rounded-lg border-2 border-zinc-400 bg-white ' +
+    'dark:border-zinc-500 dark:bg-zinc-900';
 
   kortti.innerHTML = `
-  <div class="flex-1 p-5">
-    <h3 class="text-base font-semibold">${ravintola.name}</h3>
-    <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+  <div class="flex-1 p-4 sm:p-5">
+    <h3 class="text-base font-semibold break-words">${ravintola.name}</h3>
+    <p class="mt-1 text-xs text-zinc-600 dark:text-zinc-300 break-words">
       ${ravintola.location} · ${ravintola.restaurant_type}
     </p>
-    <p class="mt-3 text-sm text-zinc-600 dark:text-zinc-300">
+    <p class="mt-3 text-sm text-zinc-700 dark:text-zinc-300">
       ${ravintola.restaurant_description}
     </p>
   </div>
-  <div class="flex items-center justify-between gap-3 border-t border-zinc-200 px-5 py-3 dark:border-zinc-800">
-    <span class="text-xs text-zinc-500 dark:text-zinc-400">Lounas arkisin 10–13</span>
-    <button class="ruokalista-nappi rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white
+  <div class="flex flex-wrap items-center justify-between gap-3 border-t-2 border-zinc-400 px-4 py-3 sm:px-5 dark:border-zinc-500">
+    <span class="text-xs text-zinc-600 dark:text-zinc-300">Lounas arkisin 10–13</span>
+    <button class="ruokalista-nappi rounded-md bg-blue-700 px-3 py-1.5 text-sm font-medium text-white
                    hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300">
       Ruokalista
     </button>

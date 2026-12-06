@@ -113,20 +113,28 @@ export const updateUser = async (id: number, data: UpdateUser) => {
 };
 
 export const deleteUser = async (id: number) => {
+  const conn = await db.getConnection();
   try {
-    const [result] = await db.query<ResultSetHeader>(
+    await conn.beginTransaction();
+    await conn.query(`DELETE FROM orders WHERE user_id = ?`, [id]);
+    const [result] = await conn.query<ResultSetHeader>(
       `DELETE FROM \`user\` WHERE user_id = ?`,
       [id],
     );
     if (result.affectedRows === 0) {
+      await conn.rollback();
       return {ok: false, error: 'not_found'};
     }
+    await conn.commit();
     return {ok: true};
   } catch (error: any) {
+    await conn.rollback();
     if (error.code === 'ER_ROW_IS_REFERENCED_2') {
       return {ok: false, error: 'referenced'};
     }
     console.error('error', error);
     return {ok: false, error: 'Database error'};
+  } finally {
+    conn.release();
   }
 };

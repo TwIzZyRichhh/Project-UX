@@ -18,22 +18,23 @@
   </head>
 
   <body class="bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100">
-    <nav
-      class="flex justify-center gap-20 m-5 border-gray-400 border-2 p-3 rounded-2xl dark:border-gray-600"
+        <nav
+      class="flex flex-wrap justify-center gap-2 md:gap-4 m-3 md:m-5 border-gray-400 border-2 p-3 rounded-2xl dark:border-gray-600"
+      aria-label="Päävalikko"
     >
       <button
         id="admin-btn"
-        class="hidden cursor-pointer bg-gray-400 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md
-       transition duration-200 ease-out
-       hover:-translate-y-0.5 hover:shadow-lg
-       active:translate-y-0 active:scale-95
-       motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-       >
+        class="hidden cursor-pointer bg-gray-900 dark:bg-gray-700 hover:bg-blue-700 text-white font-bold py-2 px-3 md:px-4 text-sm md:text-base rounded-md
+              transition duration-200 ease-out
+              hover:-translate-y-0.5 hover:shadow-lg
+              active:translate-y-0 active:scale-95
+              motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      >
         Käyttäjät & tilaukset (Admin näkymä)
       </button>
       <button
         data-page="koti"
-        class="bg-gray-400 cursor-pointer hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md
+        class="bg-gray-900 dark:bg-gray-700 cursor-pointer hover:bg-blue-700 text-white font-bold py-2 px-3 md:px-4 text-sm md:text-base rounded-md
               transition duration-200 ease-out
               hover:-translate-y-0.5 hover:shadow-lg
               active:translate-y-0 active:scale-95
@@ -41,10 +42,9 @@
       >
         Koti
       </button>
-
       <button
         data-page="ravintolat"
-        class="bg-gray-400 cursor-pointer hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md
+        class="bg-gray-900 dark:bg-gray-700 cursor-pointer hover:bg-blue-700 text-white font-bold py-2 px-3 md:px-4 text-sm md:text-base rounded-md
               transition duration-200 ease-out
               hover:-translate-y-0.5 hover:shadow-lg
               active:translate-y-0 active:scale-95
@@ -52,10 +52,9 @@
       >
         Ravintolat
       </button>
-
       <button
         data-page="meista"
-        class="bg-gray-400 cursor-pointer hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md
+        class="bg-gray-900 dark:bg-gray-700 cursor-pointer hover:bg-blue-700 text-white font-bold py-2 px-3 md:px-4 text-sm md:text-base rounded-md
               transition duration-200 ease-out
               hover:-translate-y-0.5 hover:shadow-lg
               active:translate-y-0 active:scale-95
@@ -63,10 +62,9 @@
       >
         Meistä
       </button>
-
       <button
         data-page="profiili"
-        class="bg-gray-400 cursor-pointer hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md
+        class="bg-gray-900 dark:bg-gray-700 cursor-pointer hover:bg-blue-700 text-white font-bold py-2 px-3 md:px-4 text-sm md:text-base rounded-md
               transition duration-200 ease-out
               hover:-translate-y-0.5 hover:shadow-lg
               active:translate-y-0 active:scale-95
@@ -74,21 +72,19 @@
       >
         Profiili
       </button>
-
       <button
-        class="bg-gray-400 cursor-pointer hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md
+        id="login-btn"
+        class="bg-gray-900 dark:bg-gray-700 cursor-pointer hover:bg-blue-700 text-white font-bold py-2 px-3 md:px-4 text-sm md:text-base rounded-md
               transition duration-200 ease-out
               hover:-translate-y-0.5 hover:shadow-lg
               active:translate-y-0 active:scale-95
               motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-        id="login-btn"
       >
         Kirjaudu
       </button>
-
       <button
         id="register-btn"
-        class="bg-gray-400 cursor-pointer hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md
+        class="bg-gray-900 dark:bg-gray-700 cursor-pointer hover:bg-blue-700 text-white font-bold py-2 px-3 md:px-4 text-sm md:text-base rounded-md
               transition duration-200 ease-out
               hover:-translate-y-0.5 hover:shadow-lg
               active:translate-y-0 active:scale-95
@@ -98,7 +94,7 @@
       </button>
       <button
         id="kori-nappi"
-        class="bg-gray-400 cursor-pointer hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md
+        class="bg-gray-900 dark:bg-gray-700 cursor-pointer hover:bg-blue-700 text-white font-bold py-2 px-3 md:px-4 text-sm md:text-base rounded-md
               transition duration-200 ease-out
               hover:-translate-y-0.5 hover:shadow-lg
               active:translate-y-0 active:scale-95
@@ -109,13 +105,14 @@
 
       <dialog
         id="kori-modal"
-        class="m-auto w-80 rounded-md p-4 backdrop:bg-black/50"
+        class="m-auto w-80 max-w-[90vw] rounded-md p-4 backdrop:bg-black/50 dark:bg-gray-800 dark:text-gray-100"
       >
         <div class="mb-3 flex items-center justify-between">
           <h2 class="text-xl font-bold">Ostoskori</h2>
           <button
             id="kori-sulje"
-            class="border-2 border-black rounded-md px-2 bg-white cursor-pointer transition hover:bg-blue-600 hover:text-white active:scale-95 active:bg-blue-800"
+            class="border-2 border-black rounded-md px-2 bg-white text-gray-900 cursor-pointer transition hover:bg-blue-600 hover:text-white active:scale-95 active:bg-blue-800
+                   dark:bg-gray-700 dark:text-white dark:border-gray-400 dark:hover:bg-gray-600"
           >
             Sulje
           </button>
@@ -233,7 +230,10 @@
 
       <!-- Ravintolat -->
       <section id="page-ravintolat" data-view class="hidden">
-        <div id="ravintolat" class="grid grid-cols-3 gap-10 m-10"></div>
+        <div
+          id="ravintolat"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-10 m-5 md:m-10"
+        ></div>
       </section>
 
       <dialog
@@ -410,7 +410,8 @@
 
     <button
       id="theme-btn"
-      class="fixed bottom-5 right-5 z-10 bg-gray-400 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-full shadow-lg"
+      class="fixed bottom-5 right-5 z-10 bg-gray-900 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-full shadow-lg
+             dark:bg-gray-700 dark:border-2 dark:border-gray-300"
     >
       🌙 Tumma
     </button>
