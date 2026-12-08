@@ -202,6 +202,11 @@ const naytaSivu = () => {
   let sivu = location.hash.slice(1);
   if (!sivut.includes(sivu)) sivu = 'koti';
 
+  // profiili vaatii kirjautumisen
+  if (sivu === 'profiili' && !localStorage.getItem('token')) {
+    sivu = 'koti';
+  }
+
   document.querySelectorAll<HTMLElement>('[data-view]').forEach((osio) => {
     osio.classList.toggle('hidden', osio.id !== `page-${sivu}`);
   });

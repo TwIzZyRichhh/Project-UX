@@ -9,6 +9,15 @@ type Kayttaja = {
   token: string;
 };
 
+const tyhjennaKirjautuminen = () => {
+  localStorage.removeItem('token');
+  localStorage.removeItem('user_name');
+  localStorage.removeItem('user_role');
+  localStorage.removeItem('user_id');
+  // jos ollaan profiilisivulla, palataan kotiin
+  if (location.hash === '#profiili') location.hash = 'koti';
+};
+
 const haeOmaTieto = async (): Promise<Omit<Kayttaja, 'token'> | null> => {
   const token = localStorage.getItem('token');
   if (!token) return null;
@@ -18,9 +27,7 @@ const haeOmaTieto = async (): Promise<Omit<Kayttaja, 'token'> | null> => {
   });
 
   if (!response.ok) {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user_name');
-    localStorage.removeItem('user_role');
+    tyhjennaKirjautuminen();
     return null;
   }
 
@@ -59,7 +66,6 @@ export const paivitaLoginNappi = () => {
   if (loginBtn) {
     loginBtn.textContent = nimi ? `Kirjaudu ulos (${nimi})` : 'Kirjaudu';
   }
-  // piilotetaan Rekisteröidy-nappi kun ollaan kirjautuneena
   registerBtn?.classList.toggle('hidden', kirjautunut);
   profileBtn?.classList.toggle('hidden', !kirjautunut);
   const onAdmin = localStorage.getItem('user_role') === 'admin';
@@ -73,12 +79,12 @@ export const alustaLogin = () => {
   const loginVirhe =
     document.querySelector<HTMLParagraphElement>('#login-virhe');
 
+  paivitaLoginNappi();
+
   loginBtn?.addEventListener('click', () => {
     if (localStorage.getItem('token')) {
       // kirjaudutaan ulos
-      localStorage.removeItem('token');
-      localStorage.removeItem('user_name');
-      localStorage.removeItem('user_role');
+      tyhjennaKirjautuminen();
       paivitaLoginNappi();
     } else {
       if (loginVirhe) loginVirhe.textContent = '';
