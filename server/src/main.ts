@@ -13,6 +13,8 @@ app.use(express.json());
 
 app.use('/', express.static('server/public'));
 
+app.use('/api/docs', express.static('server/docs'));
+
 app.use('/api/auth', authRouter);
 app.use('/api/restaurants', restaurantRouter);
 app.use('/api/users', userRouter);

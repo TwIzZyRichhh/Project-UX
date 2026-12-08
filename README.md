@@ -19,3 +19,5 @@ jonka jälkeen robotti noutaa sen ja kuljettaa asiakkaalle.
   korjaukseen. Haarojen nimien tulee olla lyhyitä ja kuvaavia. Esimerkiksi
   feature/user-login, feature/payment-page tai fix/login-error kertovat
   selkeästi, mitä kyseisessä haarassa tehdään.
+
+- APIDOCS [text](https://wkp-projekti.denmarkeast.cloudapp.azure.com/api/docs)
