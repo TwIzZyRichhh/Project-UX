@@ -20,4 +20,20 @@ jonka jälkeen robotti noutaa sen ja kuljettaa asiakkaalle.
   feature/user-login, feature/payment-page tai fix/login-error kertovat
   selkeästi, mitä kyseisessä haarassa tehdään.
 
-- [APIDOCS](https://wkp-projekti.denmarkeast.cloudapp.azure.com/api/docs)
+- APIDOCS [text](https://wkp-projekti.denmarkeast.cloudapp.azure.com/api/docs)
+
+## Tietokannan rakenteen kuvaus
+
+![tietokannan kuvaus](database/projektiTietokanta.png)
+
+## Toiminnallisuuksien kuvaus
+
+- Ravintoloita voi selata listana tai kartalla, ja niiden ruokalistoja voi
+  tarkastella ravintolakohtaisesti. Arkisin klo 10–13 ruokiin lasketaan 10 %
+  lounasalennus.
+- Käyttäjä voi rekisteröityä ja kirjautua sisään, lisätä ruokia ostoskoriin,
+  tehdä tilauksen sekä tallentaa toimitusosoitteen ja tarkastella omia
+  tilauksiaan.
+- Ylläpitäjä voi tarkastella ja muokata käyttäjätietoja sekä tarkastella ja
+  kuitata tilauksia.
+- Käyttöliittymässä on tumma ja vaalea teema sekä Meistä-sivu.
