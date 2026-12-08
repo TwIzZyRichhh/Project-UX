@@ -20,7 +20,7 @@ export const asetaRavintolat = (lista: RavintolaTieto[]) => {
 
 const nappiTyyli =
   'border-2 border-black rounded-md px-2 bg-white cursor-pointer transition ' +
-  'hover:bg-blue-600 hover:text-white active:scale-95 active:bg-blue-800';
+  'hover:bg-blue-600 hover:text-white dark:text-black active:scale-95 active:bg-blue-800';
 
 // Hakee kirjautuneen käyttäjän osoitteen (localStorage tai backend)
 const haeKayttajanOsoite = async (): Promise<string | null> => {
