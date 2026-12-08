@@ -22,7 +22,7 @@ jonka jälkeen robotti noutaa sen ja kuljettaa asiakkaalle.
 
 - APIDOCS [text](https://wkp-projekti.denmarkeast.cloudapp.azure.com/api/docs)
 
-## Tietokannan kuvaus
+## Tietokannan rakenteen kuvaus
 
 ![tietokannan kuvaus](database/projektiTietokanta.png)
 
