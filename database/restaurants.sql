@@ -24,13 +24,6 @@ CREATE TABLE restaurants (
   FOREIGN KEY (user_id) REFERENCES `user`(user_id)
 );
 
-CREATE TABLE food (
-  food_id INT NOT NULL AUTO_INCREMENT,
-  price DECIMAL(6,2) NOT NULL,
-  special_diet VARCHAR(50) NOT NULL,
-  food_name VARCHAR(50) NOT NULL,
-  PRIMARY KEY (food_id)
-);
 
 CREATE TABLE menu (
   menu_id INT NOT NULL AUTO_INCREMENT,
@@ -40,6 +33,14 @@ CREATE TABLE menu (
   PRIMARY KEY (menu_id),
   FOREIGN KEY (food_id) REFERENCES food(food_id),
   FOREIGN KEY (restaurant_id) REFERENCES restaurants(restaurant_id)
+);
+
+CREATE TABLE food (
+  food_id INT NOT NULL AUTO_INCREMENT,
+  price DECIMAL(6,2) NOT NULL,
+  special_diet VARCHAR(50) NOT NULL,
+  food_name VARCHAR(50) NOT NULL,
+  PRIMARY KEY (food_id)
 );
 
 CREATE TABLE orders (
