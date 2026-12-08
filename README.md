@@ -20,4 +20,4 @@ jonka jälkeen robotti noutaa sen ja kuljettaa asiakkaalle.
   feature/user-login, feature/payment-page tai fix/login-error kertovat
   selkeästi, mitä kyseisessä haarassa tehdään.
 
-- APIDOCS [text](https://wkp-projekti.denmarkeast.cloudapp.azure.com/api/docs)
+- [APIDOCS](https://wkp-projekti.denmarkeast.cloudapp.azure.com/api/docs)
