@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ravintolahaku – ravintolat ja ruokalistat</title>
+    <meta
+      name="description"
+      content="Löydä parhaat ravintolat ja katso päivän ruokalistat yhdestä paikasta."
+    />
+    <link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin />
+    <script>
+      // Asettaa teeman heti, ettei sivu välähdä väärällä värillä
+      const savedTheme = localStorage.getItem('theme');
+      if (
+        savedTheme === 'dark' ||
+        (!savedTheme && matchMedia('(prefers-color-scheme: dark)').matches)
+      ) {
+        document.documentElement.classList.add('dark');
+      }
+    </script>
+    <script type="module" crossorigin src="/assets/index-CB5WjxBI.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CokeL25E.css">
+  </head>
+
+  <body class="bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100">
+    <nav
+      class="flex flex-wrap justify-center gap-2 md:gap-4 m-3 md:m-5 border-gray-500 border-2 p-3 rounded-2xl"
+      aria-label="Päävalikko"
+    >
+      <button
+        id="admin-btn"
+        class="hidden cursor-pointer bg-gray-900 dark:bg-gray-700 hover:bg-blue-700 text-white font-bold py-2 px-3 md:px-4 text-sm md:text-base rounded-md
+              transition duration-200 ease-out
+              hover:-translate-y-0.5 hover:shadow-lg
+              active:translate-y-0 active:scale-95
+              motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      >
+        Käyttäjät & tilaukset (Admin näkymä)
+      </button>
+      <button
+        data-page="koti"
+        class="bg-gray-900 dark:bg-gray-700 cursor-pointer hover:bg-blue-700 text-white font-bold py-2 px-3 md:px-4 text-sm md:text-base rounded-md
+              transition duration-200 ease-out
+              hover:-translate-y-0.5 hover:shadow-lg
+              active:translate-y-0 active:scale-95
+              motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      >
+        Koti
+      </button>
+      <button
+        data-page="ravintolat"
+        class="bg-gray-900 dark:bg-gray-700 cursor-pointer hover:bg-blue-700 text-white font-bold py-2 px-3 md:px-4 text-sm md:text-base rounded-md
+              transition duration-200 ease-out
+              hover:-translate-y-0.5 hover:shadow-lg
+              active:translate-y-0 active:scale-95
+              motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      >
+        Ravintolat
+      </button>
+      <button
+        data-page="meista"
+        class="bg-gray-900 dark:bg-gray-700 cursor-pointer hover:bg-blue-700 text-white font-bold py-2 px-3 md:px-4 text-sm md:text-base rounded-md
+              transition duration-200 ease-out
+              hover:-translate-y-0.5 hover:shadow-lg
+              active:translate-y-0 active:scale-95
+              motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      >
+        Meistä
+      </button>
+      <button
+        data-page="profiili"
+        class="bg-gray-900 dark:bg-gray-700 cursor-pointer hover:bg-blue-700 text-white font-bold py-2 px-3 md:px-4 text-sm md:text-base rounded-md
+              transition duration-200 ease-out
+              hover:-translate-y-0.5 hover:shadow-lg
+              active:translate-y-0 active:scale-95
+              motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      >
+        Profiili
+      </button>
+      <button
+        id="login-btn"
+        class="bg-gray-900 dark:bg-gray-700 cursor-pointer hover:bg-blue-700 text-white font-bold py-2 px-3 md:px-4 text-sm md:text-base rounded-md
+              transition duration-200 ease-out
+              hover:-translate-y-0.5 hover:shadow-lg
+              active:translate-y-0 active:scale-95
+              motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      >
+        Kirjaudu
+      </button>
+      <button
+        id="register-btn"
+        class="bg-gray-900 dark:bg-gray-700 cursor-pointer hover:bg-blue-700 text-white font-bold py-2 px-3 md:px-4 text-sm md:text-base rounded-md
+              transition duration-200 ease-out
+              hover:-translate-y-0.5 hover:shadow-lg
+              active:translate-y-0 active:scale-95
+              motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      >
+        Rekisteröidy
+      </button>
+      <button
+        id="kori-nappi"
+        class="bg-gray-900 dark:bg-gray-700 cursor-pointer hover:bg-blue-700 text-white font-bold py-2 px-3 md:px-4 text-sm md:text-base rounded-md
+              transition duration-200 ease-out
+              hover:-translate-y-0.5 hover:shadow-lg
+              active:translate-y-0 active:scale-95
+              motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      >
+        Ostoskori (<span id="kori-maara">0</span>)
+      </button>
+
+      <dialog
+        id="kori-modal"
+        class="m-auto w-80 max-w-[90vw] rounded-md p-4 backdrop:bg-black/50 dark:bg-gray-800 dark:text-gray-100"
+      >
+        <div class="mb-3 flex items-center justify-between">
+          <h2 class="text-xl font-bold">Ostoskori</h2>
+          <button
+            id="kori-sulje"
+            class="border-2 border-black rounded-md px-2 bg-white text-gray-900 cursor-pointer transition hover:bg-blue-600 hover:text-white active:scale-95 active:bg-blue-800
+                   dark:bg-gray-700 dark:text-white dark:border-gray-400 dark:hover:bg-gray-600"
+          >
+            Sulje
+          </button>
+        </div>
+        <div id="kori-sisalto"></div>
+      </dialog>
+    </nav>
+
+    <dialog
+      id="login-modal"
+      class="m-auto rounded p-6 shadow-2xl backdrop:bg-black/50 dark:bg-gray-800 dark:text-gray-100"
+    >
+      <h2 class="font-bold text-xl mb-4">Kirjaudu sisään</h2>
+      <form id="login-form" class="flex flex-col gap-3">
+        <input
+          id="login-username"
+          type="text"
+          placeholder="Käyttäjänimi"
+          required
+          class="border rounded p-2 placeholder-gray-600 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-300"
+        />
+        <input
+          id="login-password"
+          type="password"
+          placeholder="Salasana"
+          required
+          class="border rounded p-2 placeholder-gray-600 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-300"
+        />
+        <p id="login-virhe" class="text-red-700 text-sm dark:text-red-300"></p>
+        <div class="flex gap-2 justify-end">
+          <button
+            type="button"
+            id="login-sulje"
+            class="border rounded px-4 py-2 dark:border-gray-500 dark:hover:bg-gray-700"
+          >
+            Peruuta
+          </button>
+          <button
+            type="submit"
+            class="border-2 border-black bg-white text-gray-900 rounded px-4 py-2 font-bold dark:bg-gray-700 dark:text-white dark:border-gray-400 dark:hover:bg-gray-600"
+          >
+            Kirjaudu
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog
+      id="register-modal"
+      class="m-auto rounded p-6 shadow-2xl backdrop:bg-black/50 dark:bg-gray-800 dark:text-gray-100"
+    >
+      <h2 class="font-bold text-xl mb-4">Rekisteröidy</h2>
+      <form id="register-form" class="flex flex-col gap-3">
+        <input
+          id="register-username"
+          type="text"
+          placeholder="Käyttäjänimi"
+          required
+          class="border rounded p-2 placeholder-gray-600 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-300"
+        />
+        <input
+          id="register-email"
+          type="email"
+          placeholder="Sähköposti"
+          required
+          class="border rounded p-2 placeholder-gray-600 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-300"
+        />
+        <input
+          id="register-password"
+          type="password"
+          placeholder="Salasana (väh. 8 merkkiä)"
+          minlength="8"
+          required
+          class="border rounded p-2 placeholder-gray-600 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-300"
+        />
+        <p
+          id="register-virhe"
+          class="text-red-700 text-sm dark:text-red-300"
+        ></p>
+        <div class="flex gap-2 justify-end">
+          <button
+            type="button"
+            id="register-sulje"
+            class="border rounded px-4 py-2 dark:border-gray-500 dark:hover:bg-gray-700"
+          >
+            Peruuta
+          </button>
+          <button
+            type="submit"
+            class="border-2 border-black bg-white text-gray-900 rounded px-4 py-2 font-bold dark:bg-gray-700 dark:text-white dark:border-gray-400 dark:hover:bg-gray-600"
+          >
+            Luo tili
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <main>
+      <!-- Koti -->
+      <section
+        id="page-koti"
+        data-view
+        class="max-w-3xl mx-auto m-10 px-5 text-center"
+      >
+        <h1 class="text-4xl font-bold mb-4 text-blue-700 dark:text-blue-300">
+          Tervetuloa!
+        </h1>
+        <p class="text-blue-700 dark:text-blue-200">
+          Löydä parhaat ravintolat yhdestä paikasta.
+        </p>
+        <!-- Kartta (Leaflet) -->
+        <div
+          id="map"
+          class="h-96 m-4 md:m-10 rounded-2xl border-2 border-blue-300 dark:border-blue-700"
+        ></div>
+      </section>
+
+      <!-- Ravintolat -->
+      <section id="page-ravintolat" data-view class="hidden">
+        <div
+          id="ravintolat"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-10 m-5 md:m-10"
+        ></div>
+      </section>
+
+      <dialog
+        id="menu-modal"
+        class="m-auto rounded-lg p-4 sm:p-6 w-[95vw] max-w-lg backdrop:bg-black/50 dark:bg-gray-800 dark:text-gray-100"
+      >
+        <div class="flex justify-between items-center mb-4">
+          <h2 id="modal-otsikko" class="font-bold text-xl"></h2>
+          <button
+            id="modal-sulje"
+            class="font-bold py-1 px-3 rounded-md border-2 border-black hover:bg-gray-200 dark:border-gray-400 dark:hover:bg-gray-700 cursor-pointer"
+          >
+            Sulje
+          </button>
+        </div>
+        <div id="modal-sisalto"></div>
+      </dialog>
+
+      <dialog
+        id="admin-modal"
+        class="m-auto rounded-lg p-4 sm:p-6 w-[95vw] max-w-3xl backdrop:bg-black/50 dark:bg-gray-800 dark:text-gray-100"
+      >
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="font-bold text-xl">Käyttäjät</h2>
+          <button
+            id="admin-sulje"
+            class="cursor-pointer font-bold py-1 px-3 rounded-md border-2 border-black hover:bg-gray-200 dark:border-gray-400 dark:hover:bg-gray-700"
+          >
+            Sulje
+          </button>
+        </div>
+        <p id="admin-virhe" class="text-red-700 text-sm dark:text-red-300"></p>
+        <div id="admin-lista"></div>
+        <section
+          class="mt-6 border-t-2 border-gray-300 pt-4 dark:border-gray-600"
+        >
+          <h3 class="font-bold text-lg mb-2">Tilaukset</h3>
+          <p
+            id="orders-virhe"
+            class="text-red-700 text-sm dark:text-red-300"
+          ></p>
+          <div id="orders-lista"></div>
+        </section>
+      </dialog>
+
+      <dialog
+        id="edit-modal"
+        class="m-auto rounded p-6 shadow-2xl backdrop:bg-black/50 dark:bg-gray-800 dark:text-gray-100"
+      >
+        <h2 class="font-bold text-xl mb-4">Muokkaa käyttäjää</h2>
+        <form id="edit-form" class="flex flex-col gap-3">
+          <input
+            id="edit-username"
+            type="text"
+            required
+            class="border rounded p-2 dark:bg-gray-700 dark:border-gray-600"
+          />
+          <input
+            id="edit-email"
+            type="email"
+            required
+            class="border rounded p-2 dark:bg-gray-700 dark:border-gray-600"
+          />
+          <select
+            id="edit-role"
+            class="border rounded p-2 dark:bg-gray-700 dark:border-gray-600"
+          >
+            <option value="customer">customer</option>
+            <option value="admin">admin</option>
+          </select>
+          <div class="flex gap-2 justify-end">
+            <button
+              type="button"
+              id="edit-sulje"
+              class="cursor-pointer border rounded px-4 py-2 dark:border-gray-500 dark:hover:bg-gray-700"
+            >
+              Peruuta
+            </button>
+            <p
+              id="edit-virhe"
+              class="text-red-700 text-sm dark:text-red-300"
+            ></p>
+            <button
+              type="submit"
+              class="cursor-pointer border-2 border-black bg-white text-gray-900 rounded px-4 py-2 font-bold dark:bg-gray-700 dark:text-white dark:border-gray-400 dark:hover:bg-gray-600"
+            >
+              Tallenna
+            </button>
+          </div>
+        </form>
+      </dialog>
+
+      <!-- Meistä -->
+       <section
+        id="page-meista"
+        data-view
+        class="hidden max-w-3xl mx-auto m-10 px-5"
+      >
+        <h1 class="text-4xl font-bold mb-6 text-blue-700 dark:text-blue-400">
+          Meistä
+        </h1>
+
+        <p class="text-gray-700 mb-4 dark:text-gray-300">
+          Olemme tiimi, joka haluaa helpottaa ruokapaikan valintaa. Tällä
+          sivustolla voit selata ravintoloita ja löytää sopivan paikan nopeasti.
+        </p>
+
+        <h2
+          class="text-2xl font-semibold mt-8 mb-3 text-blue-600 dark:text-blue-300"
+        >
+          Mikä tämä sivusto on?
+        </h2>
+        <p class="text-gray-700 mb-4 dark:text-gray-300">
+          Sivusto kokoaa ravintolat yhteen paikkaan. Voit katsoa ravintoloiden
+          tiedot ja päättää, minne menet syömään.
+        </p>
+
+        <h2
+          class="text-2xl font-semibold mt-8 mb-3 text-blue-600 dark:text-blue-300"
+        >
+          Tiimimme
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div
+            class="border-2 border-blue-200 bg-blue-50 rounded-2xl p-4 text-center dark:border-blue-800 dark:bg-blue-950"
+          >
+            <h3 class="font-bold text-blue-900 dark:text-blue-100">David</h3>
+            <p class="text-blue-600 text-sm dark:text-blue-300">Kehittäjä</p>
+          </div>
+          <div
+            class="border-2 border-blue-200 bg-blue-50 rounded-2xl p-4 text-center dark:border-blue-800 dark:bg-blue-950"
+          >
+            <h3 class="font-bold text-blue-900 dark:text-blue-100">Eemil</h3>
+            <p class="text-blue-600 text-sm dark:text-blue-300">Kehittäjä</p>
+          </div>
+          <div
+            class="border-2 border-blue-200 bg-blue-50 rounded-2xl p-4 text-center dark:border-blue-800 dark:bg-blue-950"
+          >
+            <h3 class="font-bold text-blue-900 dark:text-blue-100">Onni</h3>
+            <p class="text-blue-600 text-sm dark:text-blue-300">Kehittäjä</p>
+          </div>
+        </div>
+
+        <h2
+          class="text-2xl font-semibold mt-8 mb-3 text-blue-600 dark:text-blue-300"
+        >
+          Yhteystiedot
+        </h2>
+        <p class="text-gray-700 dark:text-gray-300">sähköposti@example.com</p>
+      </section>
+
+      <!-- Profiili -->
+      <section
+        id="page-profiili"
+        data-view
+        class="hidden max-w-3xl mx-auto m-10 px-5"
+      >
+        <h1 class="text-4xl font-bold mb-6 text-blue-700 dark:text-blue-300">
+          Profiili
+        </h1>
+
+        <section class="mb-10">
+          <h2
+            class="text-2xl font-semibold mb-3 text-blue-700 dark:text-blue-300"
+          >
+            Osoitteeni
+          </h2>
+          <form
+            id="osoite-form"
+            class="flex flex-col gap-2 sm:flex-row sm:items-end"
+          >
+            <div class="flex-1">
+              <label for="osoite-input" class="block text-sm font-medium mb-1">
+                Toimitusosoite
+              </label>
+              <input
+                id="osoite-input"
+                type="text"
+                maxlength="255"
+                autocomplete="street-address"
+                placeholder="Esim. Esimerkkikatu 1, 00100 Helsinki"
+                class="w-full border rounded p-2 placeholder-gray-600 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-300"
+              />
+            </div>
+            <button
+              type="submit"
+              class="cursor-pointer border-2 border-black bg-white text-gray-900 rounded px-4 py-2 font-bold hover:bg-gray-200
+                     dark:bg-gray-700 dark:text-white dark:border-gray-400 dark:hover:bg-gray-600"
+            >
+              Tallenna
+            </button>
+          </form>
+          <p id="osoite-viesti" class="mt-2 text-sm" role="status"></p>
+        </section>
+
+        <section>
+          <h2
+            class="text-2xl font-semibold mb-3 text-blue-700 dark:text-blue-300"
+          >
+            Omat tilaukset
+          </h2>
+          <p
+            id="profiili-tilaus-virhe"
+            class="text-red-700 text-sm dark:text-red-300"
+          ></p>
+          <div id="profiili-tilaukset"></div>
+        </section>
+      </section>
+    </main>
+
+    <button
+      id="theme-btn"
+      class="fixed bottom-5 right-5 z-10 bg-gray-900 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-full shadow-lg
+             dark:bg-gray-700 dark:border-2 dark:border-gray-300"
+    >
+      🌙 Tumma
+    </button>
+
+  </body>
+</html>
