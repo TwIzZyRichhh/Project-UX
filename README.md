@@ -21,3 +21,19 @@ jonka jälkeen robotti noutaa sen ja kuljettaa asiakkaalle.
   selkeästi, mitä kyseisessä haarassa tehdään.
 
 - APIDOCS [text](https://wkp-projekti.denmarkeast.cloudapp.azure.com/api/docs)
+
+## Tietokannan kuvaus
+
+![tietokannan kuvaus](database/projektiTietokanta.png)
+
+## Toiminnallisuuksien kuvaus
+
+- Ravintoloita voi selata listana tai kartalla, ja niiden ruokalistoja voi
+  tarkastella ravintolakohtaisesti. Arkisin klo 10–13 ruokiin lasketaan 10 %
+  lounasalennus.
+- Käyttäjä voi rekisteröityä ja kirjautua sisään, lisätä ruokia ostoskoriin,
+  tehdä tilauksen sekä tallentaa toimitusosoitteen ja tarkastella omia
+  tilauksiaan.
+- Ylläpitäjä voi tarkastella ja muokata käyttäjätietoja sekä tarkastella ja
+  kuitata tilauksia.
+- Käyttöliittymässä on tumma ja vaalea teema sekä Meistä-sivu.
