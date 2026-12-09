@@ -55,6 +55,8 @@ export const alustaRegister = () => {
       const kayttaja = await kirjaudu(username, password);
       localStorage.setItem('token', kayttaja.token);
       localStorage.setItem('user_name', kayttaja.user_name);
+      localStorage.setItem('user_role', kayttaja.user_role);
+      localStorage.setItem('user_id', `${kayttaja.user_id}`);
 
       registerForm.reset();
       registerModal?.close();
