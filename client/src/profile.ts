@@ -44,6 +44,7 @@ export const alustaProfiili = () => {
       headers: otsikot(),
       body: JSON.stringify({user_address: osoite}),
     });
+    localStorage.setItem('toimitusosoite', osoite);
     await tarkistaVastaus(res);
   };
 
